@@ -1,10 +1,12 @@
 # Aula 04 AWS SAA-C03 — Balanceamento de Carga, Auto Scaling e Roteamento Global (ELB, ASG e Route 53)
 
-Foco: Domínio 2 — Arquiteturas Resilientes (26% do exame) | Semana 2 de 12 (Cronograma para Feb/Mar 2027)
+> **Foco:** Domínio 2 — Arquiteturas Resilientes (26% do exame) | **Semana 2 de 12** | **Preparação para Fev/Mar 2027**
+>
+> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
+---
 
 # 1. Visão Arquitetural e Conceitos Fundamentais
-
 
 ## Elastic Load Balancing (ELB)
 
@@ -18,17 +20,17 @@ Foco: Domínio 2 — Arquiteturas Resilientes (26% do exame) | Semana 2 de 12 (C
 
 - Oferece Sticky Sessions (afinidade de sessão) nativas baseadas em cookies gerados pelo ALB ou pela aplicação backend.
 
-- Atenção para o exame: Não possui endereços IP estáticos. O ALB escala dinamicamente e é acessível via CNAME público. Caso IPs públicos estáticos sejam obrigatórios para allowlist de clientes, implante o AWS Global Accelerator à frente do ALB.
+- **Atenção para o exame:** ==Não possui endereços IP estáticos.== O ALB escala dinamicamente e é acessível via CNAME público. Caso IPs públicos estáticos sejam obrigatórios para allowlist de clientes, implante o <mark style="background-color: #b7f7c4; color: #000000;">AWS Global Accelerator</mark> à frente do ALB.
 
 - Network Load Balancer (NLB — Camada 4):
 
-- Opera em nível de transporte: TCP, UDP e TLS puro.
+- **Opera em nível de transporte:** TCP, UDP e TLS puro.
 
-- Projetado para lidar com picos massivos e milhões de requisições por segundo com latência ultrabaixa (~100 ms em relação aos ~400 ms médios de processamento L7 do ALB).
+- Projetado para lidar com picos massivos e milhões de requisições por segundo com latência ultrabaixa (==sub-milissegundo / microssegundos==, frente aos poucos milissegundos de processamento L7 do ALB).
 
-- Fornece um endereço IP estático fixo por Availability Zone e suporta a associação direta de Elastic IPs próprios (EIP).
+- Fornece um <mark style="background-color: #b7f7c4; color: #000000;">IP estático por AZ</mark> e suporta a associação direta de **Elastic IPs (EIP)**.
 
-- Preserva de maneira nativa o endereço IP de origem do cliente até a instância final sem necessidade do cabeçalho X-Forwarded-For.
+- <mark style="background-color: #b7f7c4; color: #000000;">Preserva o IP de origem</mark> do cliente até a instância final sem necessidade do cabeçalho `X-Forwarded-For`.
 
 - Escolha mandatória para tráfego não-HTTP (jogos multijogador, pipelines IoT, brokers MQTT) ou clientes corporativos com regras estritas de firewall.
 
@@ -36,8 +38,7 @@ Foco: Domínio 2 — Arquiteturas Resilientes (26% do exame) | Semana 2 de 12 (C
 
 - Implanta, gerencia e escala frotas horizontais de appliances virtuais de rede terceirizados (Next-Gen Firewalls, sistemas IDS/IPS e inspetores de pacote).
 
-- Opera na Camada de Rede (L3 Gateway) roteando todo o tráfego de forma transparente via protocolo GENEVE (porta 6081), preservando os cabeçalhos e payloads originais sem necessidade de reconfiguração de roteamento nos servidores da aplicação.
-
+- Opera na Camada de Rede (L3 Gateway) roteando todo o tráfego de forma transparente via protocolo ==GENEVE (porta 6081)==, preservando os cabeçalhos e payloads originais sem necessidade de reconfiguração de roteamento nos servidores da aplicação.
 
 ## Amazon EC2 Auto Scaling (ASG)
 
@@ -45,48 +46,47 @@ Foco: Domínio 2 — Arquiteturas Resilientes (26% do exame) | Semana 2 de 12 (C
 
 - Políticas de Escala:
 
-- Target Tracking Scaling: Mantém uma métrica agregada em um valor alvo predefinido (ex.: manter utilização média de CPU do grupo em 60% ou ALBRequestCountPerTarget em 1.000 requisições). A AWS ajusta a capacidade de forma contínua.
+- **Target Tracking Scaling:** Mantém uma métrica agregada em um valor alvo predefinido (ex.: manter utilização média de CPU do grupo em 60% ou ALBRequestCountPerTarget em 1.000 requisições). A AWS ajusta a capacidade de forma contínua.
 
-- Step / Simple Scaling: Dispara ações de aumento ou redução com base em alarmes granulares do Amazon CloudWatch, aplicando degraus de capacidade (ex.: se CPU > 70% adicione 1 instância; se CPU > 85% adicione 3 instâncias).
+- **Step / Simple Scaling:** Dispara ações de aumento ou redução com base em alarmes granulares do Amazon CloudWatch, aplicando degraus de capacidade (ex.: se CPU > 70% adicione 1 instância; se CPU > 85% adicione 3 instâncias).
 
-- Scheduled Scaling: Agenda alterações de capacidade mínima, desejada e máxima em datas e horários previsíveis (ex.: Black Friday, abertura de pregão às 09:00).
+- **Scheduled Scaling:** Agenda alterações de capacidade mínima, desejada e máxima em datas e horários previsíveis (ex.: Black Friday, abertura de pregão às 09:00).
 
-- Predictive Scaling: Algoritmo de Machine Learning que analisa os últimos 14 dias de padrões de tráfego para prever picos e iniciar as instâncias com antecedência suficiente para vencer o tempo de inicialização (boot).
+- **Predictive Scaling:** Algoritmo de Machine Learning que analisa os últimos 14 dias de padrões de tráfego para prever picos e iniciar as instâncias com antecedência suficiente para vencer o tempo de inicialização (boot).
 
 - Health Checks e Lifecycle Hooks:
 
-- Health Check Type (EC2 vs. ELB): O padrão do ASG é monitorar apenas o status do hipervisor e hardware (EC2). Se o servidor web (Nginx/Apache) ou o processo de aplicação travar emitindo HTTP 503, o ASG ignora a falha. Alterar o tipo de verificação explicitamente para ELB delega a validação aos testes de integridade do Target Group, substituindo instâncias degradadas.
+- **Health Check Type (EC2 vs. ELB):** O padrão do ASG é monitorar apenas ==hipervisor e hardware (EC2)==. Se o servidor web (Nginx/Apache) travar emitindo HTTP 503, o ASG ignora a falha. Alterar para <mark style="background-color: #b7f7c4; color: #000000;">Health Check ELB</mark> delega a validação ao Target Group, substituindo instâncias degradadas.
 
-- Lifecycle Hooks: Permite pausar transições de estado da instância nas fases Pending:Wait (permitindo scripts de aquecimento, download de assets pesados e checagens prévias) ou Terminating:Wait (permitindo drenagem de filas de processamento, cópia de logs para o Amazon S3 e encerramento seguro).
-
+- **Lifecycle Hooks:** Permite pausar transições de estado da instância nas fases Pending:Wait (permitindo scripts de aquecimento, download de assets pesados e checagens prévias) ou Terminating:Wait (permitindo drenagem de filas de processamento, cópia de logs para o Amazon S3 e encerramento seguro).
 
 ## Amazon Route 53 (DNS e Roteamento Global)
 
 - Alias Records vs. CNAME:
 
-- Alias Record: Funcionalidade proprietária da AWS. Aponta diretamente para recursos gerenciados na AWS (ALB, NLB, CloudFront Distribution, Elastic Beanstalk e S3 Website Endpoints). Pode ser configurado no domínio raiz (Zone Apex, ex.: minhaempresa.com.br) e as consultas DNS para registros Alias apontando para recursos AWS são gratuitas.
+- **Alias Record:** Funcionalidade proprietária da AWS. Aponta diretamente para recursos gerenciados na AWS (ALB, NLB, CloudFront, Elastic Beanstalk e S3 Website Endpoints) ou outros registros na mesma Hosted Zone. Funciona no ==domínio raiz (Zone Apex)== e consultas Alias para recursos AWS são ==gratuitas== (consultas para outros registros na mesma zona são cobradas normalmente).
 
-- CNAME: Aponta um nome canônico para outro nome de domínio (ex.: www.minhaempresa.com.br para app.elb.amazonaws.com). Não pode ser utilizado no Zone Apex devido às regras do protocolo RFC do DNS e incorre em cobrança regular por consulta DNS processada.
+- **CNAME:** Aponta um nome canônico para outro nome de domínio (ex.: `www.minhaempresa.com.br` para `app.elb.amazonaws.com`). ==Não pode ser usado no Zone Apex== devido às regras do protocolo RFC do DNS e incorre em cobrança regular por consulta DNS processada.
 
 - Políticas de Roteamento:
 
-- Simple: Resolução direta de um único recurso ou retorno randômico de múltiplos endereços IP sem avaliação de saúde ativa.
+- **Simple:** Resolução direta de um único recurso ou retorno randômico de múltiplos endereços IP sem avaliação de saúde ativa.
 
-- Weighted: Distribuição percentual de tráfego entre múltiplos endpoints. Essencial para implantações Canary, testes A/B ou migrações graduais de infraestrutura legada para cloud.
+- **Weighted:** Distribuição percentual de tráfego entre múltiplos endpoints. Essencial para implantações Canary, testes A/B ou migrações graduais de infraestrutura legada para cloud.
 
-- Latency: Encaminha a solicitação do usuário para a região AWS que oferece a menor latência de rede medida globalmente para aquele cliente.
+- **Latency:** Encaminha a solicitação do usuário para a região AWS que oferece a menor latência de rede medida globalmente para aquele cliente.
 
-- Failover: Arquitetura Ativo-Passivo. Direciona todo o tráfego para o endpoint primário e, caso o Health Check associado aponte falha contínua, comuta automaticamente para o endpoint secundário (disaster recovery).
+- **Failover:** Arquitetura Ativo-Passivo. Direciona todo o tráfego para o endpoint primário e, caso o Health Check associado aponte falha contínua, comuta automaticamente para o endpoint secundário (disaster recovery).
 
-- Geolocation: Roteia usuários com base em sua localização geográfica identificada por continente, país ou subdivisão estadual. Utilizado estritamente para localização de conteúdo e conformidade jurídica (ex.: retenção de dados da UE).
+- **Geolocation:** Roteia usuários por continente, país ou estado. Utilizado para localização de conteúdo e ==conformidade jurídica== (ex.: retenção de dados da UE).
 
-- Geoproximity: Roteia o tráfego com base na proximidade física real calculada entre o cliente e os recursos AWS (definidos por latitude/longitude ou regiões), permitindo ajustar a área de abrangência via valores de Bias (-99 a +99).
+- **Geoproximity:** Roteia por proximidade física real entre cliente e recursos AWS (latitude/longitude ou regiões), ajustável via ==Bias (`-99` a `+99`)==.
 
-- Multi-Value Answer: Retorna até 8 registros DNS saudáveis aleatórios em resposta a uma única consulta, oferecendo balanceamento DNS básico com suporte a Route 53 Health Checks.
+- **Multi-Value Answer:** Retorna ==até 8 registros saudáveis== aleatórios em resposta a uma única consulta, com suporte a Route 53 Health Checks.
 
+---
 
 # 2. Diagramas de Arquitetura
-
 
 ## Diagrama 1 — Arquitetura Multi-AZ ELB e Auto Scaling
 
@@ -114,7 +114,6 @@ flowchart LR
     ASG -. Escala em ambas AZs .-> EC3
 ```
 
-
 ## Diagrama 2 — Escolha do Load Balancer (ALB, NLB e CLB)
 
 ```mermaid
@@ -126,7 +125,6 @@ flowchart TD
     A --> D{Aplicação clássica antiga}
     D -- Sim --> CLB[CLB — legado]
 ```
-
 
 ## Diagrama 3 — Políticas de Escala do Auto Scaling
 
@@ -143,7 +141,6 @@ flowchart TD
     ST --> ASG
 ```
 
-
 ## Diagrama 4 — Políticas de Roteamento do Amazon Route 53
 
 ```mermaid
@@ -157,55 +154,53 @@ flowchart LR
     P --> MR[Multi-value]
 ```
 
+---
 
 # 3. Matriz de Casos de Uso e Trade-offs Arquiteturais
 
-| Cenário / Requisito | Solução Ideal | Por que não as alternativas? |
+| **Cenário / Requisito** | **Solução Ideal** | **Por que não as alternativas?** |
 | --- | --- | --- |
-| Aplicação web HTTPS precisa rotear /checkout para ECS e /catalogo para EC2 exigindo IPs estáticos públicos para o firewall dos clientes. | AWS Global Accelerator + Application Load Balancer (ALB) | O ALB não disponibiliza endereços IP estáticos nativos (usa DNS com IPs voláteis). O NLB fornece IPs estáticos, mas opera na Camada 4 e é incapaz de analisar cabeçalhos HTTP ou rotas de URL (/checkout, /catalogo). |
-| Aplicação de folha de pagamento legada leva 6 minutos para inicializar e sofre degradação severa todo dia útil pontualmente às 09:00. | Scheduled Scaling combinado com Predictive Scaling no EC2 ASG | Target Tracking e Step Scaling são mecanismos reativos: o alarme de CPU só dispara quando a carga já saturou as instâncias existentes, somando 6 minutos adicionais de inicialização para cada nova máquina. |
-| Apontar o domínio raiz da empresa (minhaempresa.com.br) diretamente para um balanceador Application Load Balancer sem custo de DNS. | Registro Alias do Amazon Route 53 apontando para o ALB | Conforme o padrão DNS (RFC 1034/1035), registros CNAME não podem coexistir no Zone Apex (domínio raiz). Um registro do tipo A fixo quebra quando os nós do ALB escalam dinamicamente. |
-| Exigência de conformidade regulatória (LGPD/GDPR) para garantir que usuários da União Europeia acessem exclusivamente o datacenter de Frankfurt. | Route 53 Geolocation Routing Policy | A política por Latency roteia pela velocidade de resposta técnica, o que pode direcionar um usuário da UE para Londres ou Virgínia caso haja oscilações de tráfego, violando a barreira legal de soberania de dados. |
-| Aplicação web Java trava devido a Out Of Memory, respondendo HTTP 503 aos usuários, mas o sistema operacional Linux continua respondendo ping. O ASG não realiza substituições. | Alterar o Health Check Type do Auto Scaling Group de EC2 para ELB | O Health Check padrão EC2 avalia somente a resposta do hypervisor e placas de rede da VM. Como o Linux permanece ativo, a máquina é considerada saudável. O teste ELB valida o código HTTP da aplicação via Target Group. |
+| Aplicação web HTTPS precisa rotear `/checkout` para ECS e `/catalogo` para EC2 exigindo IPs estáticos públicos para o firewall dos clientes. | <mark style="background-color: #b7f7c4; color: #000000;">AWS Global Accelerator + ALB</mark> | ==ALB não tem IP estático==; NLB não analisa rotas HTTP (`/checkout`, `/catalogo`). |
+| Aplicação de folha de pagamento legada leva 6 minutos para inicializar e sofre degradação severa todo dia útil pontualmente às 09:00. | <mark style="background-color: #b7f7c4; color: #000000;">Scheduled + Predictive Scaling</mark> | Target Tracking e Step Scaling são reativos: o alarme só dispara após saturar, somando 6 min de boot. |
+| Apontar o domínio raiz da empresa (`minhaempresa.com.br`) diretamente para um balanceador Application Load Balancer sem custo de DNS. | <mark style="background-color: #b7f7c4; color: #000000;">Registro Alias no Route 53</mark> | ==CNAME não funciona no Zone Apex== (RFC 1034/1035). Registro A fixo quebra quando o ALB escala. |
+| Exigência de conformidade regulatória (LGPD/GDPR) para garantir que usuários da União Europeia acessem exclusivamente o datacenter de Frankfurt. | <mark style="background-color: #b7f7c4; color: #000000;">Route 53 Geolocation Routing</mark> | ==Latency roteia por velocidade==, podendo violar soberania de dados enviando usuário da UE para outra região. |
+| Aplicação web Java trava devido a Out Of Memory, respondendo HTTP 503 aos usuários, mas o sistema operacional Linux continua respondendo ping. O ASG não realiza substituições. | <mark style="background-color: #b7f7c4; color: #000000;">Health Check Type: ELB</mark> | ==EC2 Health Check== avalia só hipervisor/rede. O teste ELB valida o código HTTP via Target Group. |
 
+---
 
 # 4. Boas Práticas nos 4 Pilares do Exame
 
-
 ## Pilar de Segurança
 
-- Isolamento de Camadas via Security Groups: Configure as instâncias de backend em sub-redes privadas. Defina o Security Group das instâncias para aceitar tráfego de entrada na porta da aplicação única e exclusivamente a partir do Security Group ID associado ao Load Balancer (evite expor faixas de CIDR abertas).
+- **Isolamento de Camadas via Security Groups:** Configure as instâncias de backend em sub-redes privadas. Defina o Security Group das instâncias para aceitar tráfego de entrada na porta da aplicação única e exclusivamente a partir do Security Group ID associado ao Load Balancer (evite expor faixas de CIDR abertas).
 
-- Terminação TLS Segura: Associe certificados digitais emitidos pelo AWS Certificate Manager (ACM) diretamente aos Listeners do ALB/NLB. Configure regras de redirecionamento automático de HTTP (porta 80) para HTTPS (porta 443) com status HTTP 301.
+- **Terminação TLS Segura:** Associe certificados digitais emitidos pelo AWS Certificate Manager (ACM) diretamente aos Listeners do ALB/NLB. Configure regras de redirecionamento automático de HTTP (porta 80) para HTTPS (porta 443) com status HTTP 301.
 
-- Proteção de DNS Corporativo: Implemente o Route 53 Resolver DNS Firewall para mitigar exfiltração de dados via túneis DNS e bloquear consultas recursivas a domínios maliciosos conhecidos.
-
+- **Proteção de DNS Corporativo:** Implemente o Route 53 Resolver DNS Firewall para mitigar exfiltração de dados via túneis DNS e bloquear consultas recursivas a domínios maliciosos conhecidos.
 
 ## Pilar de Resiliência
 
-- Cross-Zone Load Balancing: No Application Load Balancer, o balanceamento entre zonas é habilitado por padrão e sem custos extras de tráfego inter-AZ. No Network Load Balancer, o recurso vem desabilitado por padrão e sua ativação acarreta cobranças de transferência de dados entre zonas de disponibilidade, exigindo avaliação prévia de custo-benefício.
+- **Cross-Zone Load Balancing:** No ALB, ==habilitado por padrão e sem custos extras== inter-AZ. No NLB, ==desabilitado por padrão== e sua ativação gera cobranças de transferência inter-AZ.
 
-- Deregistration Delay (Connection Draining): Ajuste o tempo de desregistro (padrão de 300 segundos) de acordo com o perfil das requisições. Garante que conexões em andamento sejam concluídas com sucesso antes que a instância seja terminada pelo Auto Scaling.
+- **Deregistration Delay (Connection Draining):** Ajuste o tempo de desregistro (padrão de 300 segundos) de acordo com o perfil das requisições. Garante que conexões em andamento sejam concluídas com sucesso antes que a instância seja terminada pelo Auto Scaling.
 
-- Calculated Health Checks: Utilize checagens calculadas no Route 53 para combinar múltiplos alarmes do CloudWatch e monitores de integridade antes de autorizar um failover global automático, evitando flapping de rota.
-
+- **Calculated Health Checks:** Utilize checagens calculadas no Route 53 para combinar múltiplos alarmes do CloudWatch e monitores de integridade antes de autorizar um failover global automático, evitando flapping de rota.
 
 ## Pilar de Performance
 
-- Protocolos e Latência Extrema: Adote o NLB quando o workload exigir resposta em sub-milissegundos e conexões TCP/UDP nativas sem processamento de cabeçalhos de camada 7.
+- **Protocolos e Latência Extrema:** Adote o NLB quando o workload exigir resposta em sub-milissegundos e conexões TCP/UDP nativas sem processamento de cabeçalhos de camada 7.
 
-- Golden AMIs Pré-aquecidas: Reduza drasticamente o tempo de inicialização de novas instâncias no Auto Scaling utilizando o EC2 Image Builder para criar AMIs que já contenham binários, bibliotecas e runtimes instalados, minimizando execuções lentas de scripts no User Data.
-
+- **Golden AMIs Pré-aquecidas:** Reduza drasticamente o tempo de inicialização de novas instâncias no Auto Scaling utilizando o EC2 Image Builder para criar AMIs que já contenham binários, bibliotecas e runtimes instalados, minimizando execuções lentas de scripts no User Data.
 
 ## Pilar de Otimização de Custos
 
-- Consolidação de Balanceadores: Aproveite os recursos de Host-based e Path-based Routing do ALB para consolidar dezenas de microsserviços em um único balanceador, eliminando o custo base de provisionamento de múltiplos ELBs ociosos.
+- **Consolidação de Balanceadores:** Aproveite os recursos de Host-based e Path-based Routing do ALB para consolidar dezenas de microsserviços em um único balanceador, eliminando o custo base de provisionamento de múltiplos ELBs ociosos.
 
-- Estratégia de Compra no ASG: Use Mixed Instances Policies no Auto Scaling Group para mesclar instâncias On-Demand (para a linha de base de capacidade crítica) com instâncias Spot (para picos de escala dinâmica), alcançando até 90% de economia financeira.
+- **Estratégia de Compra no ASG:** Use Mixed Instances Policies no Auto Scaling Group para mesclar instâncias On-Demand (para a linha de base de capacidade crítica) com instâncias Spot (para picos de escala dinâmica), alcançando até 90% de economia financeira.
 
+---
 
 # 5. Questões Comentadas no Estilo SAA-C03
-
 
 ## Questão 1
 
@@ -213,26 +208,24 @@ Uma empresa de transmissão de eventos esportivos ao vivo está migrando sua pla
 
 Qual arquitetura atende a esses requisitos com o menor impacto operacional e maior eficiência?
 
-- A) Implementar um Application Load Balancer configurado com um Listener HTTP/2 apontando para um Auto Scaling Group de instâncias EC2 otimizadas para computação.
+- **A)** Implementar um Application Load Balancer configurado com um Listener HTTP/2 apontando para um Auto Scaling Group de instâncias EC2 otimizadas para computação.
+- **B)** Implementar um Network Load Balancer distribuído em múltiplas Availability Zones com um Elastic IP estático associado a cada sub-rede pública, roteando para as instâncias de backend.
+- **C)** Configurar uma distribuição do Amazon CloudFront com registros CNAME apontando diretamente para as instâncias EC2 com IP público estático em cada AZ.
+- **D)** Criar um Gateway Load Balancer associado a um grupo de instâncias EC2 executando firewalls de terceiros para converter o tráfego UDP em tráfego HTTPS.
 
-- B) Implementar um Network Load Balancer distribuído em múltiplas Availability Zones com um Elastic IP estático associado a cada sub-rede pública, roteando para as instâncias de backend.
-
-- C) Configurar uma distribuição do Amazon CloudFront com registros CNAME apontando diretamente para as instâncias EC2 com IP público estático em cada AZ.
-
-- D) Criar um Gateway Load Balancer associado a um grupo de instâncias EC2 executando firewalls de terceiros para converter o tráfego UDP em tráfego HTTPS.
-
-Gabarito: B
+### Gabarito Comentado: B
 
 - Justificativa detalhada:
 
 - A está incorreta: O Application Load Balancer opera na Camada 7 e não oferece suporte nativo para tráfego UDP puro, além de não possuir endereços IP fixos dedicados por padrão.
 
-- B está correta: O Network Load Balancer opera na Camada 4, suporta tráfego UDP em escala de milhões de requisições por segundo com latência de frações de milissegundo, e permite a alocação explícita de um Elastic IP estático para cada Availability Zone onde atua, atendendo perfeitamente ao requisito de allowlist de firewall.
+- B está correta: O <mark style="background-color: #b7f7c4; color: #000000;">Network Load Balancer</mark> opera na Camada 4, suporta ==tráfego UDP== em escala de milhões de requisições por segundo com latência de frações de milissegundo, e permite a alocação explícita de um <mark style="background-color: #b7f7c4; color: #000000;">Elastic IP estático por AZ</mark>, atendendo ao requisito de allowlist de firewall.
 
 - C está incorreta: O Amazon CloudFront é projetado primariamente para tráfego web baseado em HTTP/HTTPS e WebSockets; ele não faz terminação nem proxy reverso de streaming UDP bruto voltado a firewalls com IPs fixos de backend direto.
 
 - D está incorreta: O Gateway Load Balancer tem como objetivo o roteamento transparente de tráfego para inspeção de pacotes via GENEVE e firewalls virtuais; ele não atua como endpoint de terminação direta de mídia pública com Elastic IPs para ingestão de parceiros.
 
+---
 
 ## Questão 2
 
@@ -240,26 +233,24 @@ Uma plataforma de comércio eletrônico executa sua aplicação web em um grupo 
 
 O que o Arquiteto de Soluções deve fazer para garantir que o Auto Scaling substitua automaticamente as instâncias que apresentarem essa falha?
 
-- A) Criar um alarme do Amazon CloudWatch para monitorar a métrica NetworkIn da instância e disparar uma política de Step Scaling no ASG.
+- **A)** Criar um alarme do Amazon CloudWatch para monitorar a métrica NetworkIn da instância e disparar uma política de Step Scaling no ASG.
+- **B)** Alterar o tipo de Health Check do Auto Scaling Group de EC2 para ELB e assegurar que o Target Group do ALB tenha validações de integridade HTTP configuradas.
+- **C)** Habilitar o atributo Sticky Sessions baseado em cookies de aplicação no Application Load Balancer para redirecionar os usuários afetados.
+- **D)** Adicionar um Lifecycle Hook do tipo Terminating:Wait para reiniciar automaticamente as instâncias travadas via AWS Systems Manager.
 
-- B) Alterar o tipo de Health Check do Auto Scaling Group de EC2 para ELB e assegurar que o Target Group do ALB tenha validações de integridade HTTP configuradas.
-
-- C) Habilitar o atributo Sticky Sessions baseado em cookies de aplicação no Application Load Balancer para redirecionar os usuários afetados.
-
-- D) Adicionar um Lifecycle Hook do tipo Terminating:Wait para reiniciar automaticamente as instâncias travadas via AWS Systems Manager.
-
-Gabarito: B
+### Gabarito Comentado: B
 
 - Justificativa detalhada:
 
 - A está incorreta: A métrica NetworkIn não avalia o comportamento de execução da aplicação web nem a emissão de códigos HTTP de erro, sendo ineficaz para capturar vazamentos de memória da camada de aplicação.
 
-- B está correta: Por padrão, o Auto Scaling Group utiliza a checagem do tipo EC2, que valida apenas o estado de execução da máquina virtual (hardware e hipervisor). Como o sistema operacional continua rodando, a máquina parece saudável. Ao alterar o Health Check para ELB, o ASG passa a consultar os testes de integridade do Target Group; quando o ALB detecta que o serviço responde falhas sucessivas (como HTTP 503) e marca a instância como Unhealthy, o ASG é acionado para encerrá-la e provisionar uma nova máquina saudável.
+- B está correta: Por padrão, o Auto Scaling Group utiliza ==checagem do tipo EC2== (hardware e hipervisor). Como o sistema operacional continua rodando, a máquina parece saudável. Ao alterar para <mark style="background-color: #b7f7c4; color: #000000;">Health Check ELB</mark>, o ASG passa a consultar o Target Group; ao detectar HTTP 503 e marcar como Unhealthy, o ASG encerra e provisiona uma nova instância.
 
 - C está incorreta: Sticky Sessions apenas vincula clientes específicos a instâncias fixas; isso agravaria o problema ao manter os mesmos usuários conectados à instância defeituosa que retorna HTTP 503.
 
 - D está incorreta: Lifecycle Hooks servem para interceptar estados transitórios do ciclo de vida (pausando o encerramento ou inicialização para rotinas externas); eles não identificam a falha de aplicação nem forçam a substituição automática das instâncias travadas.
 
+---
 
 # 6. Laboratório Prático Mão-na-Massa (Hands-On AWS — Custo Zero / Free Tier)
 
@@ -302,9 +293,9 @@ echo "<h1>Servidor Web Ativo - Instancia: $INSTANCE_ID</h1>" > /var/www/html/ind
 
 - Na etapa de integração de rede e balanceamento, selecione Attach to an existing load balancer e escolha o Target Group TG-Lab-Aula04.
 
-- Ponto Crítico: Na seção Health checks, marque a caixa de seleção Turn on Elastic Load Balancing health checks. Defina o período de carência (Health check grace period) para 300 segundos.
+- **Ponto Crítico:** Na seção Health checks, marque a caixa de seleção Turn on Elastic Load Balancing health checks. Defina o período de carência (Health check grace period) para 300 segundos.
 
-- Configure o Group Size: Capacidade Desejada = 2, Mínimo = 2, Máximo = 4.
+- **Configure o Group Size:** Capacidade Desejada = 2, Mínimo = 2, Máximo = 4.
 
 - Em Automatic scaling, defina uma política de Target Tracking para manter a métrica Average CPU Utilization em 50%. Finalize a criação.
 
@@ -320,13 +311,13 @@ echo "<h1>Servidor Web Ativo - Instancia: $INSTANCE_ID</h1>" > /var/www/html/ind
 sudo systemctl stop httpd
 ```
 
-- Acompanhe o Target Group do ALB: em cerca de 30 a 60 segundos, a instância mudará seu status para Unhealthy.
+- **Acompanhe o Target Group do ALB:** em cerca de 30 a 60 segundos, a instância mudará seu status para Unhealthy.
 
 - Como o ASG está com Health Check configurado para ELB, ele detectará a falha de integridade, iniciará o encerramento da máquina com problema e provisionará automaticamente uma nova instância em seu lugar, restabelecendo a capacidade desejada sem intervenção humana.
 
 - Passo 5 — Desprovisionamento e Limpeza (Zero Custos):
 
-- Para evitar custos residuais fora do escopo de testes:
+- **Nota sobre Free Tier:** O ALB e as instâncias `t2.micro`/`t3.micro` são cobertos pela franquia do Free Tier (750 h/mês), mas excluir os recursos ao final do laboratório evita cobranças após o período gratuito ou excedente de LCUs.
 
 - Exclua o Auto Scaling Group ASG-Lab-Aula04 (aguarde a terminação completa das instâncias).
 
@@ -336,49 +327,40 @@ sudo systemctl stop httpd
 
 - Exclua o Launch Template LT-Lab-Aula04.
 
+---
 
 # 7. Legenda Simplificada dos Serviços AWS
 
-| Serviço / Recurso | Explicação Simplificada (1 frase) |
+| **Serviço / Recurso** | **Explicação Simplificada (1 frase)** |
 | --- | --- |
-| ALB (Application Load Balancer) | Balanceador Camada 7 para HTTP/HTTPS com roteamento avançado por URL, headers e suporte a containers. |
-| NLB (Network Load Balancer) | Balanceador Camada 4 de altíssima performance para tráfego TCP/UDP com latência ultrabaixa e IPs fixos por AZ. |
-| GWLB (Gateway Load Balancer) | Balanceador Camada 3 que inspeciona e escala frotas horizontais de appliances de segurança via GENEVE. |
-| AWS Global Accelerator | Serviço de aceleração que usa a rede global da AWS fornecendo 2 Anycast IPs estáticos para rotear tráfego. |
-| EC2 Auto Scaling | Gerenciador automático que adiciona ou remove servidores EC2 para manter a estabilidade e suprir a demanda. |
-| Target Tracking Scaling | Política do ASG que ajusta automaticamente a capacidade para manter uma métrica fixa (ex.: CPU em 50%). |
-| Predictive Scaling | Algoritmo baseado em Machine Learning que prevê tráfego futuro e pré-aquece instâncias antes de picos. |
-| Lifecycle Hooks | Mecanismo que pausa a inicialização ou o encerramento de instâncias no ASG para executar tarefas personalizadas. |
-| Connection Draining (Deregistration Delay) | Período de carência que aguarda requisições em trânsito encerrarem antes de remover uma instância do ELB. |
-| Amazon Route 53 | Serviço de DNS altamente disponível e escalável da AWS com gerenciamento de domínios e health checks. |
-| Alias Record | Registro DNS proprietário da AWS que aponta para recursos da nuvem sem custo e funciona no domínio raiz (Zone Apex). |
-| Geolocation Routing | Política de DNS do Route 53 que direciona conexões com base na localização geográfica real (país/continente) do cliente. |
-| Latency Routing | Política de DNS do Route 53 que envia o usuário para a região AWS com a menor latência de rede estimada. |
-| Health Check (ELB) | Validação contínua da saúde do servidor web feita pelo Target Group para alertar o ASG sobre falhas na aplicação. |
-| EC2 Image Builder | Pipeline automatizado para criar, testar e implantar AMIs pré-configuradas (Golden AMIs) e seguras na nuvem. |
+| **ALB (Application Load Balancer)** | Balanceador Camada 7 para HTTP/HTTPS com roteamento avançado por URL, headers e suporte a containers. |
+| **NLB (Network Load Balancer)** | Balanceador Camada 4 de altíssima performance para tráfego TCP/UDP com latência ultrabaixa e IPs fixos por AZ. |
+| **GWLB (Gateway Load Balancer)** | Balanceador Camada 3 que inspeciona e escala frotas horizontais de appliances de segurança via GENEVE. |
+| **AWS Global Accelerator** | Serviço de aceleração que usa a rede global da AWS fornecendo 2 Anycast IPs estáticos para rotear tráfego. |
+| **EC2 Auto Scaling** | Gerenciador automático que adiciona ou remove servidores EC2 para manter a estabilidade e suprir a demanda. |
+| **Target Tracking Scaling** | Política do ASG que ajusta automaticamente a capacidade para manter uma métrica fixa (ex.: CPU em 50%). |
+| **Predictive Scaling** | Algoritmo baseado em Machine Learning que prevê tráfego futuro e pré-aquece instâncias antes de picos. |
+| **Lifecycle Hooks** | Mecanismo que pausa a inicialização ou o encerramento de instâncias no ASG para executar tarefas personalizadas. |
+| **Connection Draining (Deregistration Delay)** | Período de carência que aguarda requisições em trânsito encerrarem antes de remover uma instância do ELB. |
+| **Amazon Route 53** | Serviço de DNS altamente disponível e escalável da AWS com gerenciamento de domínios e health checks. |
+| **Alias Record** | Registro DNS proprietário da AWS que aponta para recursos da nuvem sem custo e funciona no domínio raiz (Zone Apex). |
+| **Geolocation Routing** | Política de DNS do Route 53 que direciona conexões com base na localização geográfica real (país/continente) do cliente. |
+| **Latency Routing** | Política de DNS do Route 53 que envia o usuário para a região AWS com a menor latência de rede estimada. |
+| **Health Check (ELB)** | Validação contínua da saúde do servidor web feita pelo Target Group para alertar o ASG sobre falhas na aplicação. |
+| **EC2 Image Builder** | Pipeline automatizado para criar, testar e implantar AMIs pré-configuradas (Golden AMIs) e seguras na nuvem. |
 
+---
 
 # 8. Referências Oficiais da Documentação AWS
 
-- Guia do Exame AWS SAA-C03
+- [Guia do Exame AWS Certified Solutions Architect - Associate (SAA-C03)](https://aws.amazon.com/certification/certified-solutions-architect-associate/)
+- [Elastic Load Balancing (ELB) User Guide](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html)
+- [Amazon EC2 Auto Scaling User Guide](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
+- [Amazon Route 53 Developer Guide](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html)
+- [AWS Global Accelerator Developer Guide](https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html)
 
-- Elastic Load Balancing (ELB) User Guide
+---
 
-- Amazon EC2 Auto Scaling User Guide
+# 9. Apêndice Conceitual
 
-- Amazon Route 53 Developer Guide
-
-- AWS Global Accelerator Documentation
-
-
-# 9. Apêndice Conceitual — Guia das Camadas de Rede (Modelo OSI: L1 a L7)
-
-| Camada OSI | O que enxerga / escopo | Protocolos Comuns | Serviços AWS Associados |
-| --- | --- | --- | --- |
-| L7 — Aplicação | Conteúdo das mensagens, requisições completas, URLs, Cookies, Headers, payloads JSON/XML | HTTP, HTTPS, gRPC, WebSocket, DNS, FTP, SMTP | ALB, Amazon Route 53, API Gateway, AWS WAF, CloudFront |
-| L6 — Apresentação | Formatação de dados, criptografia, compressão e decodificação estrutural de sintaxe | TLS, SSL, SSH, ASCII, JPEG, MPEG | Recursos de terminação TLS nativa no ALB, NLB e CloudFront |
-| L5 — Sessão | Controle de diálogo contínuo, estabelecimento e término de sessões entre sistemas | RPC, NetBIOS, PPTP, SOCKS | Gerenciamento de sessões mantidas por ALB (Sticky Sessions) |
-| L4 — Transporte | Portas de origem e destino, fluxos lógicos de conexão de ponta a ponta sem ler o conteúdo | TCP, UDP, TLS puro | NLB, Security Groups (regras por porta/protocolo), NACLs |
-| L3 — Rede | Roteamento de pacotes por endereçamento lógico de rede global (IP origem/destino) | IPv4, IPv6, ICMP, IPsec, GENEVE | GWLB, VPC Route Tables, Virtual Private Gateway, Transit Gateway |
-| L2 — Enlace | Endereços físicos locais (MAC Address), frames na mesma rede local e controle de acesso ao meio | Ethernet, ARP, VLAN (802.1Q), PPP | Interfaces de Rede Elásticas (ENI), VPC Subnets, AWS Direct Connect |
-| L1 — Física | Sinais elétricos, pulsos ópticos, frequências de rádio e cabos de transmissão de dados | Fibra Óptica, Cat6/RJ45, DWDM | Portas físicas de fibra do AWS Direct Connect, Racks do AWS Outposts |
+- [Apêndice Conceitual — Guia das Camadas de Rede (Modelo OSI: L1 a L7)](./Apendice%20Conceitual%20-%20Guia%20das%20Camadas%20de%20Rede%20%28Modelo%20OSI%20L1%20a%20L7%29.md)

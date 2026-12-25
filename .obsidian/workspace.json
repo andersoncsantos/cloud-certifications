@@ -1,0 +1,238 @@
+{
+  "main": {
+    "id": "2e1a3d0187c956e2",
+    "type": "split",
+    "children": [
+      {
+        "id": "69e0bfa00fabe83e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "bbbfb008eed28f9a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Estudos AWS SAA-C03 — Resumos de Aula/Aula 01 - Arquitetura Multi-Conta IAM e Organizations.md",
+                "mode": "preview",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "Aula 01 - Arquitetura Multi-Conta IAM e Organizations"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "28acb3fb9dc39d31",
+    "type": "split",
+    "children": [
+      {
+        "id": "40e2f05b29bfefd1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "bc78d0852f29c61a",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de arquivos"
+            }
+          },
+          {
+            "id": "dff5dcb3e2a050f6",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Procurar"
+            }
+          },
+          {
+            "id": "c0916a7f53b9b074",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "52182646dcabec19",
+    "type": "split",
+    "children": [
+      {
+        "id": "d0ef029edd2f9985",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8706fe315cce7346",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Estudos AWS SAA-C03 — Resumos de Aula/Hands-On/11. IAM Introduction_ Users, Groups, Policies.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Links inversos"
+            }
+          },
+          {
+            "id": "5f2ab986b8a80384",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Estudos AWS SAA-C03 — Resumos de Aula/Hands-On/11. IAM Introduction_ Users, Groups, Policies.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Links de saída"
+            }
+          },
+          {
+            "id": "475a07cce4c8920f",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "5110a516bd76b65f",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas as propriedades"
+            }
+          },
+          {
+            "id": "88c54d62b2ce71cc",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Estudos AWS SAA-C03 — Resumos de Aula/Hands-On/11. IAM Introduction_ Users, Groups, Policies.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Sumário"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir a troca rápida": false,
+      "graph:Abrir visualização em gráfico": false,
+      "canvas:Criar novo canvas": false,
+      "daily-notes:Abrir a nota de hoje": false,
+      "templates:Inserir modelo": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Criar nova base": false
+    }
+  },
+  "active": "bbbfb008eed28f9a",
+  "lastOpenFiles": [
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 06 - Backup Replicacao e DR.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 05 - SQS SNS EventBridge e Step Functions.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 04 - ELB ASG e Route 53.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 10 - Serviços de Dados e Analytics (Athena, Glue, Redshift, Kinesis e QuickSight).md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 09 - Amazon CloudFront, AWS Global Accelerator e API Gateway Caching.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 08 Bancos de Dados de Alta Performance, Cache e Escalabilidade (RDS, Aurora, DynamoDB e ElastiCache).md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 07 - Armazenamento EBS EFS FSx e S3.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 03 - Criptografia KMS Segredos e Ameacas.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 02 - Arquitetura de Redes VPC e Conectividade.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 01 - Arquitetura Multi-Conta IAM e Organizations.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 13 - Segurança Avançada, Criptografia e Governança (KMS, Secrets Manager, WAF, Shield, GuardDuty, Macie e Config).md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 11 - Serviços de Integração e Desacoplamento (SQS, SNS, EventBridge e Step Functions).md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Apendice Conceitual - Guia das Camadas de Rede (Modelo OSI L1 a L7).md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Aula 12 - AWS Lambda, Containers (ECS Fargate vs. EKS) e Arquiteturas Serverless.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_13_aws_saa_c03.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_12_aws_saa_c03.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_11_aws_saa_c03.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_10_aws_saa_c03.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_09_aws_saa_c03.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_12_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_13_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_11_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_10_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001/aula_09_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T154530Z-1-001.zip",
+    "Estudos AWS SAA-C03 — Resumos de Aula/aula_01_aws_saa_c03.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T143626Z-1-001/aula_12_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T143626Z-1-001/aula_13_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/drive-download-20261225T143626Z-1-001/aula_11_aws_saa_c03.md.docx",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Simulados/Simulado 1 - Todas as Questões.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Simulados/Simulado 6 - Todas as Questões.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Simulados/Simulado 5 - Todas as Questões.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Simulados/Simulado 4 - Todas as Questões.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Simulados/Simulado 3 - Todas as Questões.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Simulados/Simulado 2 - Todas as Questões.md",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Course_ Certificação AWS Solutions Architect -Simulados em Português _ Udemy_files/logo-udemy-inverted.svg",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Course_ Certificação AWS Solutions Architect -Simulados em Português _ Udemy_files/image8965422010918071331.png",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Course_ Certificação AWS Solutions Architect -Simulados em Português _ Udemy_files/eventbrite-light.svg",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Course_ Certificação AWS Solutions Architect -Simulados em Português _ Udemy_files/aws_solutions_architect_associate.webp",
+    "Estudos AWS SAA-C03 — Resumos de Aula/Course_ Certificação AWS Solutions Architect -Simulados em Português _ Udemy_files/166238398_5e6d_8.jpg"
+  ]
+}
