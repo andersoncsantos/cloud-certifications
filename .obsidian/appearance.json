@@ -1,3 +1,8 @@
 {
-  "showRibbon": false
+  "showRibbon": false,
+  "theme": "system",
+  "enabledCssSnippets": [
+    "center-mermaid",
+    "largura-texto"
+  ]
 }

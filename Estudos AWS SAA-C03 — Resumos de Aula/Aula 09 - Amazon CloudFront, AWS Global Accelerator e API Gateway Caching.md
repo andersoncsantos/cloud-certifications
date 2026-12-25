@@ -1,8 +1,6 @@
 # Aula 09 AWS SAA-C03 — Amazon CloudFront, AWS Global Accelerator e API Gateway Caching
 
 > **Foco:** Domínio 3 — Arquiteturas de Alta Performance (24% do exame) | **Semana 5 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -15,10 +13,10 @@ Na prova **SAA-C03**, é fundamental distinguir **quando acelerar conteúdo via 
 - **Arquitetura:** Rede global de **Edge Locations** e **Regional Edge Caches** que armazena em cache conteúdo estático e dinâmico próximo ao usuário final.
 - **Origens Suportadas:** Amazon S3, ALB/EC2, API Gateway, MediaPackage, servidores HTTP/HTTPS externos.
 - **Segurança de Origem (S3):**
-  - **OAC (Origin Access Control):** <mark style="background-color: #b7f7c4; color: #000000;">Padrão recomendado</mark> (substitui o OAI legado). Suporta ==criptografia SSE-KMS== no S3, todos os métodos HTTP e buckets em qualquer região.
+  - **OAC (Origin Access Control):** ==Padrão recomendado== (substitui o OAI legado). Suporta ==criptografia SSE-KMS== no S3, todos os métodos HTTP e buckets em qualquer região.
 - **Controle de Acesso ao Conteúdo:**
   - **Signed URLs:** Acesso temporário a ==um único arquivo/objeto== (ex.: vídeo, PDF).
-  - **Signed Cookies:** Acesso temporário a <mark style="background-color: #b7f7c4; color: #000000;">múltiplos arquivos</mark> (ex.: cursos, área de assinantes).
+  - **Signed Cookies:** Acesso temporário a ==múltiplos arquivos== (ex.: cursos, área de assinantes).
 - **Funções na Borda (Edge Compute):**
   - **CloudFront Functions:** JavaScript leve, ==sub-milissegundo==, apenas em *Viewer Request/Response* (ex.: reescrita de URL, cabeçalhos, redirecionamento). Menor custo.
   - **Lambda@Edge:** Node.js/Python completo, acesso à rede/arquivos, executa também em *Origin Request/Response* (ex.: A/B testing complexo, autenticação pesada).
@@ -112,7 +110,7 @@ Uma empresa hospeda um aplicativo de jogos multiplayer global baseado em **UDP**
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">AWS Global Accelerator</mark> fornece exatamente ==2 IPs estáticos Anycast==, suporta nativamente **TCP e UDP**, utiliza o backbone privado da AWS e faz failover em ==< 30 segundos== sem depender de TTL de DNS.
+- **Por que está correta:** O ==AWS Global Accelerator== fornece exatamente ==2 IPs estáticos Anycast==, suporta nativamente **TCP e UDP**, utiliza o backbone privado da AWS e faz failover em ==< 30 segundos== sem depender de TTL de DNS.
 - **Por que as outras falham:**
   - **A:** CloudFront opera apenas em HTTP/HTTPS (L7), não suporta UDP e não fornece 2 IPs estáticos.
   - **C:** Route 53 depende de TTL de DNS nos clientes/resolvers, o que pode ultrapassar 30 segundos no failover e não oferece 2 IPs fixos.
@@ -131,7 +129,7 @@ Uma plataforma de cursos online armazena videoaulas em um bucket privado do **Am
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">OAC (Origin Access Control)</mark> é obrigatório quando o bucket S3 usa ==SSE-KMS== (o OAI legado não suporta KMS). Além disso, <mark style="background-color: #b7f7c4; color: #000000;">Signed Cookies</mark> permitem conceder acesso a **múltiplos arquivos** simultaneamente após a autenticação.
+- **Por que está correta:** O ==OAC (Origin Access Control)== é obrigatório quando o bucket S3 usa ==SSE-KMS== (o OAI legado não suporta KMS). Além disso, ==Signed Cookies== permitem conceder acesso a **múltiplos arquivos** simultaneamente após a autenticação.
 - **Por que as outras falham:**
   - **A:** OAI não suporta criptografia SSE-KMS e Signed URLs servem para um único arquivo por vez.
   - **C:** Expõe o conteúdo publicamente.

@@ -1,8 +1,6 @@
 # Aula 02 AWS SAA-C03 — Arquitetura de Redes na AWS: VPC, Roteamento, Controle de Tráfego e Conectividade Híbrida
 
 > **Foco:** Domínio 1 — Arquiteturas Seguras (30% do exame) & Domínio 2 — Arquiteturas Resilientes (26%) | **Semana 1 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -32,9 +30,9 @@
 
 - **Sub-rede Pública:** A tabela de rotas contém explicitamente ==`0.0.0.0/0` → Internet Gateway (IGW)== anexado à VPC. Para se comunicar diretamente com a internet, as instâncias devem possuir Public IPv4 ou Elastic IP (EIP) (ou IPv6).
 
-- **Sub-rede Privada:** Não possui rota direta para o IGW. Para comunicação unidirecional de saída à internet (ex.: patches de segurança), a rota padrão `0.0.0.0/0` aponta para um <mark style="background-color: #b7f7c4; color: #000000;">NAT Gateway</mark> situado em uma sub-rede pública. Se a sub-rede for estritamente isolada, ela não contém nenhuma rota externa padrão.
+- **Sub-rede Privada:** Não possui rota direta para o IGW. Para comunicação unidirecional de saída à internet (ex.: patches de segurança), a rota padrão `0.0.0.0/0` aponta para um ==NAT Gateway== situado em uma sub-rede pública. Se a sub-rede for estritamente isolada, ela não contém nenhuma rota externa padrão.
 
-- **Egress-Only Internet Gateway (IPv6):** Como todo endereço IPv6 é público e globalmente roteável, o <mark style="background-color: #b7f7c4; color: #000000;">Egress-Only IGW</mark> permite tráfego de saída com preservação de estado (stateful egress) para instâncias IPv6 privadas, ==bloqueando conexões de entrada==.
+- **Egress-Only Internet Gateway (IPv6):** Como todo endereço IPv6 é público e globalmente roteável, o ==Egress-Only IGW== permite tráfego de saída com preservação de estado (stateful egress) para instâncias IPv6 privadas, ==bloqueando conexões de entrada==.
 
 ## Camadas de Defesa: Security Groups vs. Network Access Control Lists (NACLs)
 
@@ -45,7 +43,7 @@
 | Portas Efêmeras | Gerenciadas automaticamente pelo tracking interno | Exige regra explícita para ==portas `1024–65535`== |
 | Tipos de Regras | ==Apenas Allow== | ==Allow e Deny== |
 | Ordem de Avaliação | Todas as regras são processadas em conjunto | Avaliação sequencial por ==ordem numérica crescente== |
-| Casos Críticos de Exame | <mark style="background-color: #b7f7c4; color: #000000;">Filtragem por SG-ID</mark> entre camadas lógicas | <mark style="background-color: #b7f7c4; color: #000000;">Bloqueio de IPs/CIDRs via Deny</mark> |
+| Casos Críticos de Exame | ==Filtragem por SG-ID== entre camadas lógicas | ==Bloqueio de IPs/CIDRs via Deny== |
 
 ```mermaid
 flowchart LR
@@ -58,13 +56,13 @@ flowchart LR
 
 - **Gateway VPC Endpoint:** ==Gratuito==, sem impacto de taxa de transferência horária. Integra-se diretamente à Route Table da sub-rede injetando um Prefix List (`pl-xxxxxxx`). Suporta estritamente ==Amazon S3 e Amazon DynamoDB==. ==Não é acessível de fora da VPC== (Direct Connect, VPN ou Peering).
 
-- **Interface VPC Endpoint (AWS PrivateLink):** Cria uma interface de rede elástica dedicada (ENI) com endereço IP privado dentro da sub-rede. Suporta dezenas de serviços AWS (CloudWatch, Secrets Manager, SQS, SNS, Kinesis, etc.) e serviços hospedados em contas de terceiros. Tráfego cobrado por hora de endpoint e por gigabyte processado. <mark style="background-color: #b7f7c4; color: #000000;">Acessível on-premises via Direct Connect/VPN</mark>.
+- **Interface VPC Endpoint (AWS PrivateLink):** Cria uma interface de rede elástica dedicada (ENI) com endereço IP privado dentro da sub-rede. Suporta dezenas de serviços AWS (CloudWatch, Secrets Manager, SQS, SNS, Kinesis, etc.) e serviços hospedados em contas de terceiros. Tráfego cobrado por hora de endpoint e por gigabyte processado. ==Acessível on-premises via Direct Connect/VPN==.
 
 ## Conectividade Inter-VPC e Híbrida
 
 - **VPC Peering:** Conexão de roteamento ponto a ponto (1-para-1). O tráfego trafega pela espinha dorsal da AWS com criptografia física. ==Não é transitivo== (se VPC A conecta com B, e B conecta com C, A não se comunica com C). ==Sem sobreposição de CIDR==. Complexidade de gestão escala quadraticamente em malha completa: `N(N - 1) / 2`.
 
-- **AWS Transit Gateway (TGW):** Roteador regional gerenciado (hub-and-spoke) altamente escalável. Suporta <mark style="background-color: #b7f7c4; color: #000000;">transitividade nativa</mark>, segmentação avançada por múltiplas Route Tables de trânsito, agregação de dezenas/centenas de VPCs, AWS Direct Connect Gateway e conexões AWS Site-to-Site VPN com terminação centralizada e balanceamento ECMP.
+- **AWS Transit Gateway (TGW):** Roteador regional gerenciado (hub-and-spoke) altamente escalável. Suporta ==transitividade nativa==, segmentação avançada por múltiplas Route Tables de trânsito, agregação de dezenas/centenas de VPCs, AWS Direct Connect Gateway e conexões AWS Site-to-Site VPN com terminação centralizada e balanceamento ECMP.
 
 ---
 
@@ -112,11 +110,11 @@ flowchart LR
 
 | **Cenário / Requisito** | **Solução Ideal Arquitetada** | **Distratores Descartados** | **Justificativa Técnica do Trade-off** |
 | --- | --- | --- | --- |
-| Acesso de saída à internet para instâncias privadas | <mark style="background-color: #b7f7c4; color: #000000;">NAT Gateway Gerenciado</mark> | NAT Instance em instância EC2 autogerenciada | NAT Gateway inicia em 5 Gbps e escala até ==100 Gbps==, com alta disponibilidade zonal e sem gestão de patch do SO ou Source/Destination Check. |
-| Acesso privado e de menor custo a S3 e DynamoDB | <mark style="background-color: #b7f7c4; color: #000000;">Gateway VPC Endpoint</mark> | NAT Gateway ou Interface VPC Endpoint | Gateway VPC Endpoint ==não gera custos por hora nem por GB==, roteando S3/DynamoDB diretamente na tabela de rotas sem consumir o NAT Gateway. |
-| Compartilhar aplicação SaaS entre VPCs sem expor IPs | <mark style="background-color: #b7f7c4; color: #000000;">AWS PrivateLink (Endpoint Service)</mark> | VPC Peering ou Transit Gateway com roteamento total | O PrivateLink expõe apenas a porta/serviço via ENI privada, ==eliminando sobreposição de CIDR== e impedindo acesso irrestrito entre contas. |
-| Bloqueio emergencial de IP atacante ou CIDR malicioso | <mark style="background-color: #b7f7c4; color: #000000;">Network ACL (regra Deny)</mark> | Regras no Security Group ou filtragem por firewall de SO | ==Security Groups não suportam Deny==, avaliando apenas Allow. A NACL intercepta pacotes na borda da sub-rede antes da ENI. |
-| Conexão de malha ampla entre 50+ VPCs e Data Center | <mark style="background-color: #b7f7c4; color: #000000;">AWS Transit Gateway (TGW)</mark> | Malha de VPC Peering Full-Mesh [N(N-1)/2] | Para 50 VPCs, o VPC Peering exigiria ==1.225 conexões== não transitivas. O TGW centraliza o roteamento com apenas 50 attachments. |
+| Acesso de saída à internet para instâncias privadas | ==NAT Gateway Gerenciado== | NAT Instance em instância EC2 autogerenciada | NAT Gateway inicia em 5 Gbps e escala até ==100 Gbps==, com alta disponibilidade zonal e sem gestão de patch do SO ou Source/Destination Check. |
+| Acesso privado e de menor custo a S3 e DynamoDB | ==Gateway VPC Endpoint== | NAT Gateway ou Interface VPC Endpoint | Gateway VPC Endpoint ==não gera custos por hora nem por GB==, roteando S3/DynamoDB diretamente na tabela de rotas sem consumir o NAT Gateway. |
+| Compartilhar aplicação SaaS entre VPCs sem expor IPs | ==AWS PrivateLink (Endpoint Service)== | VPC Peering ou Transit Gateway com roteamento total | O PrivateLink expõe apenas a porta/serviço via ENI privada, ==eliminando sobreposição de CIDR== e impedindo acesso irrestrito entre contas. |
+| Bloqueio emergencial de IP atacante ou CIDR malicioso | ==Network ACL (regra Deny)== | Regras no Security Group ou filtragem por firewall de SO | ==Security Groups não suportam Deny==, avaliando apenas Allow. A NACL intercepta pacotes na borda da sub-rede antes da ENI. |
+| Conexão de malha ampla entre 50+ VPCs e Data Center | ==AWS Transit Gateway (TGW)== | Malha de VPC Peering Full-Mesh [N(N-1)/2] | Para 50 VPCs, o VPC Peering exigiria ==1.225 conexões== não transitivas. O TGW centraliza o roteamento com apenas 50 attachments. |
 
 ---
 
@@ -124,7 +122,7 @@ flowchart LR
 
 ## Segurança
 
-- **Princípio do Menor Privilégio na Rede:** Construa Security Groups com regras de entrada autorizando exclusivamente o <mark style="background-color: #b7f7c4; color: #000000;">SG-ID do recurso de origem</mark> (`sg-xxxxxxx`) (ex.: o SG das instâncias de backend libera tráfego na porta 8080 apenas com origem no SG do ALB, rejeitando faixas de CIDR abertas).
+- **Princípio do Menor Privilégio na Rede:** Construa Security Groups com regras de entrada autorizando exclusivamente o ==SG-ID do recurso de origem== (`sg-xxxxxxx`) (ex.: o SG das instâncias de backend libera tráfego na porta 8080 apenas com origem no SG do ALB, rejeitando faixas de CIDR abertas).
 
 - **VPC Flow Logs:** Habilite a captura de metadados IP no nível de VPC, Sub-rede ou ENI para inspecionar chamadas autorizadas (ACCEPT) e bloqueios (REJECT). Os registros devem ser exportados para o Amazon S3 para conformidade e auditoria, ou para o CloudWatch Logs para acionamento de alarmes e análises forenses via CloudWatch Contributor Insights.
 
@@ -132,9 +130,9 @@ flowchart LR
 
 ## Resiliência
 
-- **Eliminação de Single Point of Failure (SPOF) no NAT:** Como o NAT Gateway é um ==recurso estritamente zonal==, posicione <mark style="background-color: #b7f7c4; color: #000000;">1 NAT Gateway por AZ</mark>. Configure a tabela de rotas de cada sub-rede privada para apontar exclusivamente para o NAT Gateway alocado na sua própria AZ física, prevenindo que uma eventual indisponibilidade zonal paralise os servidores das demais zonas.
+- **Eliminação de Single Point of Failure (SPOF) no NAT:** Como o NAT Gateway é um ==recurso estritamente zonal==, posicione ==1 NAT Gateway por AZ==. Configure a tabela de rotas de cada sub-rede privada para apontar exclusivamente para o NAT Gateway alocado na sua própria AZ física, prevenindo que uma eventual indisponibilidade zonal paralise os servidores das demais zonas.
 
-- **Failover Dinâmico Híbrido:** Conecte o Data Center on-premises com <mark style="background-color: #b7f7c4; color: #000000;">AWS Direct Connect</mark> para tráfego nominal de alta performance e provisione uma conexão <mark style="background-color: #b7f7c4; color: #000000;">AWS Site-to-Site VPN</mark> de contingência, integrando ambos via protocolo BGP (Border Gateway Protocol) com ASN dinâmico para failover automático e sem intervenção humana.
+- **Failover Dinâmico Híbrido:** Conecte o Data Center on-premises com ==AWS Direct Connect== para tráfego nominal de alta performance e provisione uma conexão ==AWS Site-to-Site VPN== de contingência, integrando ambos via protocolo BGP (Border Gateway Protocol) com ASN dinâmico para failover automático e sem intervenção humana.
 
 ## Performance
 
@@ -165,7 +163,7 @@ Qual estratégia arquitetural atende a todos os requisitos de forma mais econôm
 
 ### Gabarito Comentado: C
 
-- **Por que a Alternativa C está correta?** O DynamoDB suporta <mark style="background-color: #b7f7c4; color: #000000;">Gateway VPC Endpoints</mark>, que mantêm a rota 100% privada e ==sem cobrança por tráfego ou hora==. O CloudWatch Logs não possui suporte ao tipo Gateway, exigindo a criação de um <mark style="background-color: #b7f7c4; color: #000000;">Interface VPC Endpoint (PrivateLink)</mark>, o qual injeta uma ENI privada com endereço IP interno dentro da sub-rede. A combinação satisfaz integralmente o isolamento sem saída à internet pública e representa a solução de menor custo viável.
+- **Por que a Alternativa C está correta?** O DynamoDB suporta ==Gateway VPC Endpoints==, que mantêm a rota 100% privada e ==sem cobrança por tráfego ou hora==. O CloudWatch Logs não possui suporte ao tipo Gateway, exigindo a criação de um ==Interface VPC Endpoint (PrivateLink)==, o qual injeta uma ENI privada com endereço IP interno dentro da sub-rede. A combinação satisfaz integralmente o isolamento sem saída à internet pública e representa a solução de menor custo viável.
 
 - **Por que a Alternativa A está incorreta?** O NAT Gateway roteia tráfego através da internet pública (via Internet Gateway) e impõe cobrança fixa horária por gateway provisionado além de taxa por gigabyte transferido, violando o requisito de custo mínimo e de tráfego restrito de rede.
 

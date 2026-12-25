@@ -1,8 +1,6 @@
 # Aula 03 AWS SAA-C03 — Criptografia, Gestão de Segredos e Detecção Contínua de Ameaças na AWS
 
 > **Foco:** Domínio 1 — Arquiteturas Seguras (30% do exame) | **Semana 2 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -18,34 +16,34 @@
 
 - **AWS Managed Keys (`aws/s3`, `aws/ebs`, `aws/rds`):** Criadas automaticamente pela AWS na conta do cliente na primeira utilização de um serviço com KMS. Incluem ==rotação automática anual== gerenciada pela AWS. Os clientes ==não podem modificar a Key Policy== nem excluí-las.
 
-- **Customer Managed Keys (CMKs):** Criadas, parametrizadas e administradas diretamente pelo cliente (`$1,00/mês` por chave + chamadas de API). Oferecem controle granular sobre a <mark style="background-color: #b7f7c4; color: #000000;">Key Policy</mark> (obrigatória para delegação de acesso), suportam <mark style="background-color: #b7f7c4; color: #000000;">compartilhamento cross-account</mark>, agendamento de exclusão (==7 a 30 dias==) e opção de rotação automática de material de chave.
+- **Customer Managed Keys (CMKs):** Criadas, parametrizadas e administradas diretamente pelo cliente (`$1,00/mês` por chave + chamadas de API). Oferecem controle granular sobre a ==Key Policy== (obrigatória para delegação de acesso), suportam ==compartilhamento cross-account==, agendamento de exclusão (==7 a 30 dias==) e opção de rotação automática de material de chave.
 
-- **KMS Multi-Region Keys:** Chaves criptográficas primárias e réplicas distribuídas geograficamente que compartilham o mesmo Key ID e material criptográfico. Permitem <mark style="background-color: #b7f7c4; color: #000000;">decifrar na região secundária</mark> backups, réplicas do S3 (CRR) ou tabelas globais do DynamoDB ==sem re-criptografia==.
+- **KMS Multi-Region Keys:** Chaves criptográficas primárias e réplicas distribuídas geograficamente que compartilham o mesmo Key ID e material criptográfico. Permitem ==decifrar na região secundária== backups, réplicas do S3 (CRR) ou tabelas globais do DynamoDB ==sem re-criptografia==.
 
 - **AWS CloudHSM:** Dispositivo de hardware de segurança ==single-tenant e dedicado==, provisionado na VPC do cliente. Indicado quando legislações ou normas regulatórias exigem controle físico e contratual exclusivo do hardware criptográfico (FIPS 140-3 Level 3) ou quando se empregam cadeias de PKI customizadas incompatíveis com as APIs do KMS.
 
-- **AWS Certificate Manager (ACM):** Provisiona, valida e renova automaticamente <mark style="background-color: #b7f7c4; color: #000000;">certificados SSL/TLS públicos gratuitos</mark> para pontos de terminação integrados (ALB, CloudFront e API Gateway). Certificados públicos do ACM ==não permitem exportar chaves privadas== para instalação manual em EC2.
+- **AWS Certificate Manager (ACM):** Provisiona, valida e renova automaticamente ==certificados SSL/TLS públicos gratuitos== para pontos de terminação integrados (ALB, CloudFront e API Gateway). Certificados públicos do ACM ==não permitem exportar chaves privadas== para instalação manual em EC2.
 
 ## Gestão de Segredos e Parâmetros
 
 | **Critério de Comparação** | **AWS Secrets Manager** | **AWS Systems Manager Parameter Store** |
 | --- | --- | --- |
 | Finalidade Principal | Credenciais dinâmicas e de alto impacto (senhas de banco de dados, chaves de API, credenciais OAuth). | Parâmetros de configuração de aplicações, strings de conexão e segredos operacionais (SecureString). |
-| Rotação Automática Nativa | <mark style="background-color: #b7f7c4; color: #000000;">Nativa via Lambda gerenciada</mark> (RDS, Aurora, Redshift e DocumentDB). | ==Não nativa.== Exige Lambda customizada manual. |
-| Replicação Multi-Região | <mark style="background-color: #b7f7c4; color: #000000;">Suporte nativo</mark> entre regiões AWS. | ==Não nativa.== Exige automações externas. |
+| Rotação Automática Nativa | ==Nativa via Lambda gerenciada== (RDS, Aurora, Redshift e DocumentDB). | ==Não nativa.== Exige Lambda customizada manual. |
+| Replicação Multi-Região | ==Suporte nativo== entre regiões AWS. | ==Não nativa.== Exige automações externas. |
 | Modelo de Custos | `$0,40`/segredo/mês + `$0,05`/10.000 chamadas de API. | ==Tier Standard: Gratuito== (até 10.000, 4 KB). Advanced: `$0,05`/mês (8 KB). |
 
 ## Segurança de Perímetro e Detecção Contínua de Ameaças
 
-- **AWS WAF (Web Application Firewall):** Filtragem de tráfego na ==Camada 7 (HTTP/HTTPS)== em CloudFront, ALB, API Gateway e AppSync. Protege contra <mark style="background-color: #b7f7c4; color: #000000;">SQLi, XSS e rate-based rules</mark>.
+- **AWS WAF (Web Application Firewall):** Filtragem de tráfego na ==Camada 7 (HTTP/HTTPS)== em CloudFront, ALB, API Gateway e AppSync. Protege contra ==SQLi, XSS e rate-based rules==.
 
-- **AWS Shield:** Mitigação distribuída contra DDoS. O **Shield Standard** é ==gratuito e automático== para L3 e L4. O **Shield Advanced** (`$3.000/mês`) cobre ==L3, L4 e L7==, oferece suporte 24/7 do <mark style="background-color: #b7f7c4; color: #000000;">AWS Shield Response Team (SRT)</mark> e **Cost Protection**.
+- **AWS Shield:** Mitigação distribuída contra DDoS. O **Shield Standard** é ==gratuito e automático== para L3 e L4. O **Shield Advanced** (`$3.000/mês`) cobre ==L3, L4 e L7==, oferece suporte 24/7 do ==AWS Shield Response Team (SRT)== e **Cost Protection**.
 
 - **Amazon GuardDuty:** Inteligência de ameaças com ML consumindo CloudTrail, VPC Flow Logs, DNS Query Logs, EKS Audit Logs e S3 Data Events ==sem agentes==.
 
-- **Amazon Inspector:** Varredura contínua de vulnerabilidades (**CVEs**) em <mark style="background-color: #b7f7c4; color: #000000;">EC2, ECR e Lambda</mark>.
+- **Amazon Inspector:** Varredura contínua de vulnerabilidades (**CVEs**) em ==EC2, ECR e Lambda==.
 
-- **Amazon Macie:** Machine Learning e regex para classificar <mark style="background-color: #b7f7c4; color: #000000;">dados sensíveis (PII) no S3</mark>.
+- **Amazon Macie:** Machine Learning e regex para classificar ==dados sensíveis (PII) no S3==.
 
 ---
 
@@ -78,7 +76,7 @@ sequenceDiagram
 
 - **Persistência de Metadados:** O objeto criptografado é gravado em disco no storage node junto com a Encrypted Data Key anexada aos seus metadados de sistema.
 
-- **Otimização com S3 Bucket Keys:** Sem Bucket Keys, cada PUT/GET invoca o endpoint do KMS, podendo acarretar custos elevados e gargalos de cota de API. Com a <mark style="background-color: #b7f7c4; color: #000000;">S3 Bucket Key</mark> ativada, o S3 negocia uma chave temporária no nível do bucket e deriva Data Keys locais, ==reduzindo chamadas ao KMS em até 99%==.
+- **Otimização com S3 Bucket Keys:** Sem Bucket Keys, cada PUT/GET invoca o endpoint do KMS, podendo acarretar custos elevados e gargalos de cota de API. Com a ==S3 Bucket Key== ativada, o S3 negocia uma chave temporária no nível do bucket e deriva Data Keys locais, ==reduzindo chamadas ao KMS em até 99%==.
 
 ## Fluxo 2 — Arquitetura de Defesa em Profundidade (Perímetro L7 + Detecção Passiva)
 
@@ -155,12 +153,12 @@ flowchart TD
 
 | **Cenário / Requisito** | **Solução Ideal Arquitetada** | **Distratores Descartados** | **Justificativa Técnica do Trade-off** |
 | --- | --- | --- | --- |
-| Rotacionar automaticamente a senha do RDS a cada 30 dias sem indisponibilidade | <mark style="background-color: #b7f7c4; color: #000000;">AWS Secrets Manager</mark> | SSM Parameter Store ou scripts cron em EC2 | Integração nativa com RDS e Lambdas gerenciadas para troca em duas etapas, sem interromper sessões. |
-| Armazenar 5.000 variáveis de configuração com segurança criptografada e menor custo | <mark style="background-color: #b7f7c4; color: #000000;">SSM Parameter Store (Standard Tier)</mark> | AWS Secrets Manager | ==Standard não cobra armazenamento== nem leituras padrão. Secrets Manager custaria `$2.000/mês`. |
-| Auditar individualmente o uso de chaves do S3 no CloudTrail e permitir cross-account | <mark style="background-color: #b7f7c4; color: #000000;">KMS Customer Managed Key (CMK)</mark> | AWS Managed Key (`aws/s3`) ou SSE-S3 | ==AWS Managed Keys não permitem editar Key Policy== nem acesso cross-account. SSE-S3 não loga decifragem no CloudTrail. |
-| Identificar automaticamente arquivos com números de cartão de crédito e PII no S3 | <mark style="background-color: #b7f7c4; color: #000000;">Amazon Macie</mark> | Amazon GuardDuty ou Amazon Inspector | Macie inspeciona o conteúdo de objetos no S3. GuardDuty lê telemetria; Inspector escaneia SO/contêineres. |
-| Bloquear ataques de SQL Injection e limitar taxa a 100 req/min por IP em ALB | <mark style="background-color: #b7f7c4; color: #000000;">AWS WAF associado ao ALB</mark> | Security Groups ou Network ACLs | ==SGs e NACLs atuam em L3/L4== (IP/porta), sem inspecionar HTTP ou SQL. |
-| Detectar mineração de criptomoedas ou credenciais comprometidas sem agentes | <mark style="background-color: #b7f7c4; color: #000000;">Amazon GuardDuty</mark> | Amazon Inspector ou agentes de terceiros | Processa telemetria no plano de controle (CloudTrail, VPC Flow Logs, DNS) ==sem agentes==. |
+| Rotacionar automaticamente a senha do RDS a cada 30 dias sem indisponibilidade | ==AWS Secrets Manager== | SSM Parameter Store ou scripts cron em EC2 | Integração nativa com RDS e Lambdas gerenciadas para troca em duas etapas, sem interromper sessões. |
+| Armazenar 5.000 variáveis de configuração com segurança criptografada e menor custo | ==SSM Parameter Store (Standard Tier)== | AWS Secrets Manager | ==Standard não cobra armazenamento== nem leituras padrão. Secrets Manager custaria `$2.000/mês`. |
+| Auditar individualmente o uso de chaves do S3 no CloudTrail e permitir cross-account | ==KMS Customer Managed Key (CMK)== | AWS Managed Key (`aws/s3`) ou SSE-S3 | ==AWS Managed Keys não permitem editar Key Policy== nem acesso cross-account. SSE-S3 não loga decifragem no CloudTrail. |
+| Identificar automaticamente arquivos com números de cartão de crédito e PII no S3 | ==Amazon Macie== | Amazon GuardDuty ou Amazon Inspector | Macie inspeciona o conteúdo de objetos no S3. GuardDuty lê telemetria; Inspector escaneia SO/contêineres. |
+| Bloquear ataques de SQL Injection e limitar taxa a 100 req/min por IP em ALB | ==AWS WAF associado ao ALB== | Security Groups ou Network ACLs | ==SGs e NACLs atuam em L3/L4== (IP/porta), sem inspecionar HTTP ou SQL. |
+| Detectar mineração de criptomoedas ou credenciais comprometidas sem agentes | ==Amazon GuardDuty== | Amazon Inspector ou agentes de terceiros | Processa telemetria no plano de controle (CloudTrail, VPC Flow Logs, DNS) ==sem agentes==. |
 
 ---
 
@@ -209,7 +207,7 @@ Uma empresa de saúde armazena exames médicos em um bucket Amazon S3 e precisa 
 
 ### Gabarito Comentado: B
 
-- **Por que a Alternativa B está correta?** A <mark style="background-color: #b7f7c4; color: #000000;">Customer Managed Key (CMK)</mark> permite edição autônoma da Key Policy, possibilitando revogar o acesso imediatamente em caso de auditoria. Cada chamada `kms:Decrypt` ou `kms:GenerateDataKey` é logada individualmente no CloudTrail. O uso de <mark style="background-color: #b7f7c4; color: #000000;">S3 Bucket Keys</mark> reduz o volume de requisições ao KMS em ==até 99%==, acomodando 8.000 requisições por segundo sem throttling de cota e com custos de API minimizados.
+- **Por que a Alternativa B está correta?** A ==Customer Managed Key (CMK)== permite edição autônoma da Key Policy, possibilitando revogar o acesso imediatamente em caso de auditoria. Cada chamada `kms:Decrypt` ou `kms:GenerateDataKey` é logada individualmente no CloudTrail. O uso de ==S3 Bucket Keys== reduz o volume de requisições ao KMS em ==até 99%==, acomodando 8.000 requisições por segundo sem throttling de cota e com custos de API minimizados.
 
 - **Por que a Alternativa A está incorreta?** Chaves gerenciadas internamente pela AWS (SSE-S3 / AWS Owned Keys) não geram trilhas auditáveis de decifragem no CloudTrail nem suportam edição direta de políticas para revogação granular.
 
@@ -230,7 +228,7 @@ Uma plataforma financeira hospeda sua API pública em um Application Load Balanc
 
 ### Gabarito Comentado: A
 
-- **Por que a Alternativa A está correta?** O <mark style="background-color: #b7f7c4; color: #000000;">AWS WAF</mark> inspeciona tráfego na Camada 7, bloqueando padrões maliciosos de SQL Injection através de Managed Rule Groups e aplicando ==rate-based rules== para limitar requisições em rotas críticas como `/login`. O <mark style="background-color: #b7f7c4; color: #000000;">AWS Shield Advanced</mark> oferece cobertura contra DDoS nas camadas 3, 4 e 7, garantindo engajamento 24/7 com o **AWS Shield Response Team (SRT)**.
+- **Por que a Alternativa A está correta?** O ==AWS WAF== inspeciona tráfego na Camada 7, bloqueando padrões maliciosos de SQL Injection através de Managed Rule Groups e aplicando ==rate-based rules== para limitar requisições em rotas críticas como `/login`. O ==AWS Shield Advanced== oferece cobertura contra DDoS nas camadas 3, 4 e 7, garantindo engajamento 24/7 com o **AWS Shield Response Team (SRT)**.
 
 - **Por que a Alternativa B está incorreta?** Network ACLs operam na Camada 4 e filtram tráfego exclusivamente por endereço IP, porta e protocolo; não conseguem examinar strings ou payloads HTTP. Além disso, o GuardDuty monitora logs de forma passiva e não bloqueia tráfego inline.
 

@@ -1,8 +1,6 @@
 # Aula 04 AWS SAA-C03 — Balanceamento de Carga, Auto Scaling e Roteamento Global (ELB, ASG e Route 53)
 
 > **Foco:** Domínio 2 — Arquiteturas Resilientes (26% do exame) | **Semana 2 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -20,7 +18,7 @@
 
 - Oferece Sticky Sessions (afinidade de sessão) nativas baseadas em cookies gerados pelo ALB ou pela aplicação backend.
 
-- **Atenção para o exame:** ==Não possui endereços IP estáticos.== O ALB escala dinamicamente e é acessível via CNAME público. Caso IPs públicos estáticos sejam obrigatórios para allowlist de clientes, implante o <mark style="background-color: #b7f7c4; color: #000000;">AWS Global Accelerator</mark> à frente do ALB.
+- **Atenção para o exame:** ==Não possui endereços IP estáticos.== O ALB escala dinamicamente e é acessível via CNAME público. Caso IPs públicos estáticos sejam obrigatórios para allowlist de clientes, implante o ==AWS Global Accelerator== à frente do ALB.
 
 - Network Load Balancer (NLB — Camada 4):
 
@@ -28,9 +26,9 @@
 
 - Projetado para lidar com picos massivos e milhões de requisições por segundo com latência ultrabaixa (==sub-milissegundo / microssegundos==, frente aos poucos milissegundos de processamento L7 do ALB).
 
-- Fornece um <mark style="background-color: #b7f7c4; color: #000000;">IP estático por AZ</mark> e suporta a associação direta de **Elastic IPs (EIP)**.
+- Fornece um ==IP estático por AZ== e suporta a associação direta de **Elastic IPs (EIP)**.
 
-- <mark style="background-color: #b7f7c4; color: #000000;">Preserva o IP de origem</mark> do cliente até a instância final sem necessidade do cabeçalho `X-Forwarded-For`.
+- ==Preserva o IP de origem== do cliente até a instância final sem necessidade do cabeçalho `X-Forwarded-For`.
 
 - Escolha mandatória para tráfego não-HTTP (jogos multijogador, pipelines IoT, brokers MQTT) ou clientes corporativos com regras estritas de firewall.
 
@@ -56,7 +54,7 @@
 
 - Health Checks e Lifecycle Hooks:
 
-- **Health Check Type (EC2 vs. ELB):** O padrão do ASG é monitorar apenas ==hipervisor e hardware (EC2)==. Se o servidor web (Nginx/Apache) travar emitindo HTTP 503, o ASG ignora a falha. Alterar para <mark style="background-color: #b7f7c4; color: #000000;">Health Check ELB</mark> delega a validação ao Target Group, substituindo instâncias degradadas.
+- **Health Check Type (EC2 vs. ELB):** O padrão do ASG é monitorar apenas ==hipervisor e hardware (EC2)==. Se o servidor web (Nginx/Apache) travar emitindo HTTP 503, o ASG ignora a falha. Alterar para ==Health Check ELB== delega a validação ao Target Group, substituindo instâncias degradadas.
 
 - **Lifecycle Hooks:** Permite pausar transições de estado da instância nas fases Pending:Wait (permitindo scripts de aquecimento, download de assets pesados e checagens prévias) ou Terminating:Wait (permitindo drenagem de filas de processamento, cópia de logs para o Amazon S3 e encerramento seguro).
 
@@ -160,11 +158,11 @@ flowchart LR
 
 | **Cenário / Requisito** | **Solução Ideal** | **Por que não as alternativas?** |
 | --- | --- | --- |
-| Aplicação web HTTPS precisa rotear `/checkout` para ECS e `/catalogo` para EC2 exigindo IPs estáticos públicos para o firewall dos clientes. | <mark style="background-color: #b7f7c4; color: #000000;">AWS Global Accelerator + ALB</mark> | ==ALB não tem IP estático==; NLB não analisa rotas HTTP (`/checkout`, `/catalogo`). |
-| Aplicação de folha de pagamento legada leva 6 minutos para inicializar e sofre degradação severa todo dia útil pontualmente às 09:00. | <mark style="background-color: #b7f7c4; color: #000000;">Scheduled + Predictive Scaling</mark> | Target Tracking e Step Scaling são reativos: o alarme só dispara após saturar, somando 6 min de boot. |
-| Apontar o domínio raiz da empresa (`minhaempresa.com.br`) diretamente para um balanceador Application Load Balancer sem custo de DNS. | <mark style="background-color: #b7f7c4; color: #000000;">Registro Alias no Route 53</mark> | ==CNAME não funciona no Zone Apex== (RFC 1034/1035). Registro A fixo quebra quando o ALB escala. |
-| Exigência de conformidade regulatória (LGPD/GDPR) para garantir que usuários da União Europeia acessem exclusivamente o datacenter de Frankfurt. | <mark style="background-color: #b7f7c4; color: #000000;">Route 53 Geolocation Routing</mark> | ==Latency roteia por velocidade==, podendo violar soberania de dados enviando usuário da UE para outra região. |
-| Aplicação web Java trava devido a Out Of Memory, respondendo HTTP 503 aos usuários, mas o sistema operacional Linux continua respondendo ping. O ASG não realiza substituições. | <mark style="background-color: #b7f7c4; color: #000000;">Health Check Type: ELB</mark> | ==EC2 Health Check== avalia só hipervisor/rede. O teste ELB valida o código HTTP via Target Group. |
+| Aplicação web HTTPS precisa rotear `/checkout` para ECS e `/catalogo` para EC2 exigindo IPs estáticos públicos para o firewall dos clientes. | ==AWS Global Accelerator + ALB== | ==ALB não tem IP estático==; NLB não analisa rotas HTTP (`/checkout`, `/catalogo`). |
+| Aplicação de folha de pagamento legada leva 6 minutos para inicializar e sofre degradação severa todo dia útil pontualmente às 09:00. | ==Scheduled + Predictive Scaling== | Target Tracking e Step Scaling são reativos: o alarme só dispara após saturar, somando 6 min de boot. |
+| Apontar o domínio raiz da empresa (`minhaempresa.com.br`) diretamente para um balanceador Application Load Balancer sem custo de DNS. | ==Registro Alias no Route 53== | ==CNAME não funciona no Zone Apex== (RFC 1034/1035). Registro A fixo quebra quando o ALB escala. |
+| Exigência de conformidade regulatória (LGPD/GDPR) para garantir que usuários da União Europeia acessem exclusivamente o datacenter de Frankfurt. | ==Route 53 Geolocation Routing== | ==Latency roteia por velocidade==, podendo violar soberania de dados enviando usuário da UE para outra região. |
+| Aplicação web Java trava devido a Out Of Memory, respondendo HTTP 503 aos usuários, mas o sistema operacional Linux continua respondendo ping. O ASG não realiza substituições. | ==Health Check Type: ELB== | ==EC2 Health Check== avalia só hipervisor/rede. O teste ELB valida o código HTTP via Target Group. |
 
 ---
 
@@ -219,7 +217,7 @@ Qual arquitetura atende a esses requisitos com o menor impacto operacional e mai
 
 - A está incorreta: O Application Load Balancer opera na Camada 7 e não oferece suporte nativo para tráfego UDP puro, além de não possuir endereços IP fixos dedicados por padrão.
 
-- B está correta: O <mark style="background-color: #b7f7c4; color: #000000;">Network Load Balancer</mark> opera na Camada 4, suporta ==tráfego UDP== em escala de milhões de requisições por segundo com latência de frações de milissegundo, e permite a alocação explícita de um <mark style="background-color: #b7f7c4; color: #000000;">Elastic IP estático por AZ</mark>, atendendo ao requisito de allowlist de firewall.
+- B está correta: O ==Network Load Balancer== opera na Camada 4, suporta ==tráfego UDP== em escala de milhões de requisições por segundo com latência de frações de milissegundo, e permite a alocação explícita de um ==Elastic IP estático por AZ==, atendendo ao requisito de allowlist de firewall.
 
 - C está incorreta: O Amazon CloudFront é projetado primariamente para tráfego web baseado em HTTP/HTTPS e WebSockets; ele não faz terminação nem proxy reverso de streaming UDP bruto voltado a firewalls com IPs fixos de backend direto.
 
@@ -244,7 +242,7 @@ O que o Arquiteto de Soluções deve fazer para garantir que o Auto Scaling subs
 
 - A está incorreta: A métrica NetworkIn não avalia o comportamento de execução da aplicação web nem a emissão de códigos HTTP de erro, sendo ineficaz para capturar vazamentos de memória da camada de aplicação.
 
-- B está correta: Por padrão, o Auto Scaling Group utiliza ==checagem do tipo EC2== (hardware e hipervisor). Como o sistema operacional continua rodando, a máquina parece saudável. Ao alterar para <mark style="background-color: #b7f7c4; color: #000000;">Health Check ELB</mark>, o ASG passa a consultar o Target Group; ao detectar HTTP 503 e marcar como Unhealthy, o ASG encerra e provisiona uma nova instância.
+- B está correta: Por padrão, o Auto Scaling Group utiliza ==checagem do tipo EC2== (hardware e hipervisor). Como o sistema operacional continua rodando, a máquina parece saudável. Ao alterar para ==Health Check ELB==, o ASG passa a consultar o Target Group; ao detectar HTTP 503 e marcar como Unhealthy, o ASG encerra e provisiona uma nova instância.
 
 - C está incorreta: Sticky Sessions apenas vincula clientes específicos a instâncias fixas; isso agravaria o problema ao manter os mesmos usuários conectados à instância defeituosa que retorna HTTP 503.
 

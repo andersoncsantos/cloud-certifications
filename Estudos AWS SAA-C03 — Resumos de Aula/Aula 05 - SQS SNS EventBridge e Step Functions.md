@@ -1,8 +1,6 @@
 # Aula 05 AWS SAA-C03 — Desacoplamento, Mensageria e Arquiteturas Orientadas a Eventos (SQS, SNS, EventBridge e Step Functions)
 
 > **Foco:** Domínio 2 — Arquiteturas Resilientes (26% do exame) | **Semana 3 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -14,13 +12,13 @@ O Amazon Simple Queue Service (SQS) provê filas distribuídas e totalmente gere
 
 - **Standard Queue:** Oferece vazão tecnicamente ilimitada (TPS). Entrega ==at-least-once== (pode duplicar mensagens) e ordenação ==best-effort== (sem ordem estrita).
 
-- **FIFO Queue (`.fifo`):** Garante entrega <mark style="background-color: #b7f7c4; color: #000000;">exactly-once e ordenação estrita</mark>. Taxa base de ==300 msg/s== (`3.000 msg/s` com batching de 10), expansível via High Throughput. Agrupamento via `MessageGroupId` e deduplicação automática de ==5 minutos== (`MessageDeduplicationId`).
+- **FIFO Queue (`.fifo`):** Garante entrega ==exactly-once e ordenação estrita==. Taxa base de ==300 msg/s== (`3.000 msg/s` com batching de 10), expansível via High Throughput. Agrupamento via `MessageGroupId` e deduplicação automática de ==5 minutos== (`MessageDeduplicationId`).
 
 - **Visibility Timeout:** Janela (padrão ==30s==; ajustável de `0s` a ==12 horas==) em que a mensagem lida fica oculta para outros workers. Se o consumidor falhar, ela volta a ficar visível.
 
 - **Dead-Letter Queue (DLQ):** Fila de isolamento para mensagens que excedem `maxReceiveCount` sem `DeleteMessage`, viabilizando análise e depuração.
 
-- **Long Polling (`ReceiveMessageWaitTimeSeconds`):** Aguarda até ==20 segundos== pela chegada de mensagens quando a fila está vazia, <mark style="background-color: #b7f7c4; color: #000000;">reduzindo custos de API</mark>.
+- **Long Polling (`ReceiveMessageWaitTimeSeconds`):** Aguarda até ==20 segundos== pela chegada de mensagens quando a fila está vazia, ==reduzindo custos de API==.
 
 ## Amazon SNS (Modelo Push / Pub-Sub)
 
@@ -28,9 +26,9 @@ O Amazon Simple Notification Service (SNS) é um serviço de publicação/assina
 
 - **Distribuição Paralela:** Os produtores emitem mensagens para tópicos lógicos, que por sua vez replicam e enviam o payload em paralelo a múltiplos assinantes heterogêneos: Amazon SQS, AWS Lambda, endpoints HTTP/HTTPS, e-mail e SMS.
 
-- **Padrão Fan-Out:** Conecta um único tópico SNS a <mark style="background-color: #b7f7c4; color: #000000;">múltiplas filas SQS dedicadas</mark>, viabilizando processamento paralelo, isolado e assíncrono do mesmo evento.
+- **Padrão Fan-Out:** Conecta um único tópico SNS a ==múltiplas filas SQS dedicadas==, viabilizando processamento paralelo, isolado e assíncrono do mesmo evento.
 
-- **Message Filtering:** Filtros JSON na assinatura do tópico avaliam atributos da mensagem, <mark style="background-color: #b7f7c4; color: #000000;">evitando invocações supérfluas</mark>.
+- **Message Filtering:** Filtros JSON na assinatura do tópico avaliam atributos da mensagem, ==evitando invocações supérfluas==.
 
 ## Amazon EventBridge (Barramento de Eventos Corporativo)
 
@@ -127,11 +125,11 @@ flowchart TB
 
 | **Cenário / Requisito** | **Solução Ideal** | **Por que não as alternativas?** |
 | --- | --- | --- |
-| Absorver picos súbitos de tráfego protegendo um backend lento | <mark style="background-color: #b7f7c4; color: #000000;">Amazon SQS</mark> | Chamadas síncronas derrubam o backend. ==SNS não retém mensagens== se o consumidor estiver offline. |
-| Garantir ordem estrita de execução e ausência de duplicidade em transações financeiras | <mark style="background-color: #b7f7c4; color: #000000;">Amazon SQS FIFO</mark> | SQS Standard opera com ==at-least-once e best-effort==, permitindo duplicações e fora de ordem. |
-| Notificar simultaneamente múltiplos microsserviços independentes a partir de um único evento | <mark style="background-color: #b7f7c4; color: #000000;">Fan-Out (SNS + SQS)</mark> | Múltiplos consumidores numa única SQS disputam a mesma mensagem. |
-| Roteamento sofisticado de eventos com integração a parceiros SaaS e necessidade de reprocessamento histórico | <mark style="background-color: #b7f7c4; color: #000000;">Amazon EventBridge</mark> | SNS não ingere SaaS nativamente e ==não tem Archive & Replay==. |
-| Orquestração de pipeline de pedidos com etapas assíncronas, compensação de falhas e espera de até 48 horas | <mark style="background-color: #b7f7c4; color: #000000;">Step Functions (Standard)</mark> | ==AWS Lambda limita-se a 15 minutos== (900s). Scripts cron em EC2 exigem gestão manual. |
+| Absorver picos súbitos de tráfego protegendo um backend lento | ==Amazon SQS== | Chamadas síncronas derrubam o backend. ==SNS não retém mensagens== se o consumidor estiver offline. |
+| Garantir ordem estrita de execução e ausência de duplicidade em transações financeiras | ==Amazon SQS FIFO== | SQS Standard opera com ==at-least-once e best-effort==, permitindo duplicações e fora de ordem. |
+| Notificar simultaneamente múltiplos microsserviços independentes a partir de um único evento | ==Fan-Out (SNS + SQS)== | Múltiplos consumidores numa única SQS disputam a mesma mensagem. |
+| Roteamento sofisticado de eventos com integração a parceiros SaaS e necessidade de reprocessamento histórico | ==Amazon EventBridge== | SNS não ingere SaaS nativamente e ==não tem Archive & Replay==. |
+| Orquestração de pipeline de pedidos com etapas assíncronas, compensação de falhas e espera de até 48 horas | ==Step Functions (Standard)== | ==AWS Lambda limita-se a 15 minutos== (900s). Scripts cron em EC2 exigem gestão manual. |
 
 ---
 
@@ -155,7 +153,7 @@ flowchart TB
 
 ## Performance
 
-- **Adoção Universal de Long Polling:** Ajuste `ReceiveMessageWaitTimeSeconds = 20` para <mark style="background-color: #b7f7c4; color: #000000;">reduzir chamadas vazias</mark> e minimizar latência de entrega.
+- **Adoção Universal de Long Polling:** Ajuste `ReceiveMessageWaitTimeSeconds = 20` para ==reduzir chamadas vazias== e minimizar latência de entrega.
 
 - **High Throughput FIFO:** Habilite o particionamento expandido no SQS FIFO para escalar mensagens por segundo proporcionalmente à dispersão de `MessageGroupId`.
 
@@ -186,7 +184,7 @@ Uma aplicação corporativa de faturamento processa notas fiscais assincronament
 
 - **Alternativa A está incorreta:** Embora SQS FIFO elimine duplicidades inerentes do transporte, ela impõe limites de throughput e exige refatoração de código com parâmetros específicos de grupo (MessageGroupId). No cenário descrito, a causa raiz da duplicação não é o transporte da fila Standard, mas o estouro do Visibility Timeout.
 
-- **Alternativa B está correta:** O ==Visibility Timeout padrão é 30s==. Como a rotina leva 45 segundos, a mensagem voltava a ficar visível antes do término. Estender para <mark style="background-color: #b7f7c4; color: #000000;">90 segundos</mark> (ou usar <mark style="background-color: #b7f7c4; color: #000000;">`ChangeMessageVisibility`</mark>) evita reprocessamento concorrente.
+- **Alternativa B está correta:** O ==Visibility Timeout padrão é 30s==. Como a rotina leva 45 segundos, a mensagem voltava a ficar visível antes do término. Estender para ==90 segundos== (ou usar ==`ChangeMessageVisibility`==) evita reprocessamento concorrente.
 
 - **Alternativa C está incorreta:** Definir maxReceiveCount = 1 enviará notas fiscais legítimas para a DLQ no exato momento em que o timeout expirar na primeira tentativa, provocando perda de processamento e inconsistência operacional grave.
 

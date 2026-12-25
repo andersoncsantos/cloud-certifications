@@ -1,8 +1,6 @@
 # Aula 10 AWS SAA-C03 — Serviços de Dados e Analytics (Athena, Glue, Redshift, Kinesis e QuickSight)
 
 > **Foco:** Domínio 3 — Arquiteturas de Alta Performance (24% do exame) | **Semana 5 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -13,7 +11,7 @@ Na prova **SAA-C03**, questões de dados e analytics exigem escolher a **ferrame
 ## Amazon Kinesis (Ingestão de Streaming)
 
 - **Kinesis Data Streams (KDS):** Ingestão de dados em ==tempo real (sub-segundo)==. Escala por **Shards** (ou modo *On-Demand*). Retenção padrão de ==24h (até 365 dias)==. Permite múltiplos consumidores independentes com replay de dados.
-- **Amazon Data Firehose (ex-Kinesis Data Firehose):** Totalmente gerenciado e <mark style="background-color: #b7f7c4; color: #000000;">serverless</mark> para entrega em **near real-time** (buffer de ==0s a 900s== ou ==1 a 128 MiB==; anteriormente o mínimo era 60s) diretamente para **S3, Redshift, OpenSearch, Splunk** ou endpoints HTTP. Suporta transformação em voo via **Lambda** e conversão de formato (JSON → **Parquet/ORC**).
+- **Amazon Data Firehose (ex-Kinesis Data Firehose):** Totalmente gerenciado e ==serverless== para entrega em **near real-time** (buffer de ==0s a 900s== ou ==1 a 128 MiB==; anteriormente o mínimo era 60s) diretamente para **S3, Redshift, OpenSearch, Splunk** ou endpoints HTTP. Suporta transformação em voo via **Lambda** e conversão de formato (JSON → **Parquet/ORC**).
 
 ## AWS Glue (Catálogo e ETL Serverless)
 
@@ -25,20 +23,20 @@ Na prova **SAA-C03**, questões de dados e analytics exigem escolher a **ferrame
 
 - **Arquitetura:** Engine **SQL serverless** (baseada em Trino/Presto) que consulta dados diretamente no **Amazon S3** usando o **Glue Data Catalog**.
 - **Custo:** Cobrado por ==TB escaneado==.
-- **Otimização Crítica de Prova:** Sempre converta dados para <mark style="background-color: #b7f7c4; color: #000000;">Apache Parquet ou ORC</mark> comprimidos e use <mark style="background-color: #b7f7c4; color: #000000;">particionamento</mark> (ex.: `year=2026/month=12/`) para reduzir drasticamente o volume escaneado e o custo.
+- **Otimização Crítica de Prova:** Sempre converta dados para ==Apache Parquet ou ORC== comprimidos e use ==particionamento== (ex.: `year=2026/month=12/`) para reduzir drasticamente o volume escaneado e o custo.
 
 ## Amazon Redshift (Data Warehouse OLAP)
 
 - **Arquitetura:** Banco colunar MPP (*Massively Parallel Processing*) voltado para **analytics complexo e agregações em grande escala (OLAP)**.
 - **Redshift Serverless:** Escala automaticamente sem necessidade de gerenciar clusters.
-- **Redshift Spectrum:** Permite <mark style="background-color: #b7f7c4; color: #000000;">consultar S3 diretamente</mark> (sem carregar para o cluster) unindo tabelas locais com o *Data Lake*.
+- **Redshift Spectrum:** Permite ==consultar S3 diretamente== (sem carregar para o cluster) unindo tabelas locais com o *Data Lake*.
 - **Resiliência:** Snapshots automáticos/manuais para S3 com suporte a cópia cross-region.
 
 ## Amazon QuickSight (Business Intelligence)
 
 - **Arquitetura:** Serviço de **BI serverless** com dashboards interativos e precificação por sessão/usuário (*pay-per-session*).
-- **SPICE:** Engine em memória (*Super-fast, Parallel, In-memory Calculation Engine*) que <mark style="background-color: #b7f7c4; color: #000000;">acelera dashboards</mark> e evita sobrecarga nos bancos de dados de origem.
-- **Segurança:** Suporta <mark style="background-color: #b7f7c4; color: #000000;">Row-Level Security (RLS)</mark> e **Column-Level Security (CLS)** para multi-tenancy.
+- **SPICE:** Engine em memória (*Super-fast, Parallel, In-memory Calculation Engine*) que ==acelera dashboards== e evita sobrecarga nos bancos de dados de origem.
+- **Segurança:** Suporta ==Row-Level Security (RLS)== e **Column-Level Security (CLS)** para multi-tenancy.
 
 ---
 
@@ -128,7 +126,7 @@ Uma equipe de engenharia armazena 50 TB de logs em formato **JSON** no **Amazon 
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O **Athena** cobra por ==volume de dados escaneados==. Converter JSON para <mark style="background-color: #b7f7c4; color: #000000;">Parquet particionado</mark> reduz drasticamente tempo e custo, de forma 100% serverless com **AWS Glue**.
+- **Por que está correta:** O **Athena** cobra por ==volume de dados escaneados==. Converter JSON para ==Parquet particionado== reduz drasticamente tempo e custo, de forma 100% serverless com **AWS Glue**.
 - **Por que as outras falham:**
   - **A:** EMR permanente adiciona custo operacional e de servidores 24/7 desnecessários para consultas semanais.
   - **C:** RDS é OLTP (transacional) e seria extremamente caro e inadequado para 50 TB de logs analíticos.
@@ -147,7 +145,7 @@ Uma empresa precisa capturar eventos de clique de um aplicativo móvel com **zer
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">Amazon Data Firehose</mark> é totalmente **serverless**, entrega em *near real-time*, converte nativamente <mark style="background-color: #b7f7c4; color: #000000;">JSON para Parquet</mark> (via Glue Data Catalog) e grava diretamente no **Amazon S3**.
+- **Por que está correta:** O ==Amazon Data Firehose== é totalmente **serverless**, entrega em *near real-time*, converte nativamente ==JSON para Parquet== (via Glue Data Catalog) e grava diretamente no **Amazon S3**.
 - **Por que as outras falham:**
   - **A:** Exige gerenciamento de Shards e de instâncias EC2 consumidoras.
   - **C:** Soluções de rede dedicada/transferência física offline, sem relação com streaming de eventos móveis.

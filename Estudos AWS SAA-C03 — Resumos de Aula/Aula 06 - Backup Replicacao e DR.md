@@ -1,8 +1,6 @@
 # Aula 06 AWS SAA-C03 — Backup, Replicação e Estratégias de Disaster Recovery (RPO, RTO, AWS Backup e S3 Object Lock)
 
 > **Foco:** Domínio 2 — Arquiteturas Resilientes (26% do exame) | **Semana 3 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -16,7 +14,7 @@
 
 ## As 4 Estratégias Canônicas de Disaster Recovery (DR) na AWS
 
-- **Backup & Restore:** Dados salvos na região secundária (ex.: S3 CRR, AWS Backup cross-region); computação provisionada após o desastre via IaC. ==RPO/RTO em horas.== <mark style="background-color: #b7f7c4; color: #000000;">Menor custo.</mark>
+- **Backup & Restore:** Dados salvos na região secundária (ex.: S3 CRR, AWS Backup cross-region); computação provisionada após o desastre via IaC. ==RPO/RTO em horas.== ==Menor custo.==
 
 - **Pilot Light:** Camada de dados sincronizada e online em escala mínima; computação desligada (AMIs/templates prontos). ==RPO em minutos; RTO em dezenas de minutos.==
 
@@ -28,7 +26,7 @@
 
 - **AWS Backup:** Solução centralizada e serverless para governar políticas de retenção, planos de backup periódicos e auditoria de conformidade. Suporta EBS, RDS, Aurora, DynamoDB, EFS, FSx, EC2 e Amazon S3. Permite transições automáticas de ciclo de vida (Cold Storage) e cópia cruzada entre regiões (Cross-Region) e entre contas da organização (Cross-Account). Com o AWS Backup Vault Lock, ativa proteção WORM (Write Once, Read Many), impossibilitando exclusão de backups antecipadamente até por administradores ou conta root.
 
-- **Amazon S3 Replication (SRR vs. CRR):** SRR e CRR exigem ==S3 Versioning na origem e destino==. Atuam somente em novos objetos; para objetos preexistentes, use <mark style="background-color: #b7f7c4; color: #000000;">S3 Batch Replication</mark>.
+- **Amazon S3 Replication (SRR vs. CRR):** SRR e CRR exigem ==S3 Versioning na origem e destino==. Atuam somente em novos objetos; para objetos preexistentes, use ==S3 Batch Replication==.
 
 - **S3 Object Lock (WORM):** Garante imutabilidade de nível corporativo e regulatório. Disponível em dois modos operacionais:
 
@@ -93,11 +91,11 @@ flowchart LR
 
 | **Cenário de Negócio / Requisito do Exame** | **Padrão Arquitetural Recomendado** | **RPO / RTO Estimado** | **Principais Trade-offs e Impacto em Custos** |
 | --- | --- | --- | --- |
-| Aplicação de processamento interno em lote tolera até 8h fora do ar; exigência de custo mínimo absoluto. | <mark style="background-color: #b7f7c4; color: #000000;">Backup & Restore</mark> com AWS Backup e IaC. | RPO: Horas / RTO: Horas | Custo basal desprezível. Risco de falha de provisionamento em massa durante crises regionais generalizadas. |
-| Sistema corporativo de missão intermediária: RTO < 15 min e RPO < 1 min, sem incorrer no custo de duplicar 100% da frota. | <mark style="background-color: #b7f7c4; color: #000000;">Warm Standby</mark> com instâncias mínimas e auto scaling rápido. | RPO: Seg–min / RTO: 10–15 min | Equilíbrio entre custo operacional e agilidade. Exige monitoramento do scaling e rotinas de warmup. |
-| Compliance regulatório estrito: nenhum agente (incluindo conta root) pode deletar registros de auditoria por 7 anos. | <mark style="background-color: #b7f7c4; color: #000000;">S3 Object Lock (Compliance)</mark> em bucket versionado (na criação ou em bucket existente). | N/A (Imutabilidade) | ==Impossibilita purga antes do prazo==; risco de custos crescentes de armazenamento. |
-| Governança centralizada de snapshots protegidos contra ransomware para um parque com mais de 20 contas AWS. | <mark style="background-color: #b7f7c4; color: #000000;">AWS Backup + Vault Lock</mark> via AWS Organizations. | Depende dos planos | Cópia Cross-Account com chaves KMS dedicadas. Requer gestão refinada de SCPs. |
-| Ativação de CRR em bucket corporativo em produção que já contém 5 milhões de objetos legados não sincronizados. | <mark style="background-color: #b7f7c4; color: #000000;">S3 Batch Replication</mark> sobre os prefixos desejados. | Sob demanda | Custo por milhão de objetos + transferência e storage de destino. |
+| Aplicação de processamento interno em lote tolera até 8h fora do ar; exigência de custo mínimo absoluto. | ==Backup & Restore== com AWS Backup e IaC. | RPO: Horas / RTO: Horas | Custo basal desprezível. Risco de falha de provisionamento em massa durante crises regionais generalizadas. |
+| Sistema corporativo de missão intermediária: RTO < 15 min e RPO < 1 min, sem incorrer no custo de duplicar 100% da frota. | ==Warm Standby== com instâncias mínimas e auto scaling rápido. | RPO: Seg–min / RTO: 10–15 min | Equilíbrio entre custo operacional e agilidade. Exige monitoramento do scaling e rotinas de warmup. |
+| Compliance regulatório estrito: nenhum agente (incluindo conta root) pode deletar registros de auditoria por 7 anos. | ==S3 Object Lock (Compliance)== em bucket versionado (na criação ou em bucket existente). | N/A (Imutabilidade) | ==Impossibilita purga antes do prazo==; risco de custos crescentes de armazenamento. |
+| Governança centralizada de snapshots protegidos contra ransomware para um parque com mais de 20 contas AWS. | ==AWS Backup + Vault Lock== via AWS Organizations. | Depende dos planos | Cópia Cross-Account com chaves KMS dedicadas. Requer gestão refinada de SCPs. |
+| Ativação de CRR em bucket corporativo em produção que já contém 5 milhões de objetos legados não sincronizados. | ==S3 Batch Replication== sobre os prefixos desejados. | Sob demanda | Custo por milhão de objetos + transferência e storage de destino. |
 
 ---
 
@@ -115,7 +113,7 @@ flowchart LR
 
 - Instituir práticas contínuas de Game Days (simulações de injeção de falhas com AWS Fault Injection Service) para validar se o RTO teórico se sustenta na prática.
 
-- Empregar o <mark style="background-color: #b7f7c4; color: #000000;">S3 Replication Time Control (S3 RTC)</mark> quando houver SLA estrito de replicação regulatória: garante ==99,99% dos objetos em até 15 min==, monitorado pelo CloudWatch.
+- Empregar o ==S3 Replication Time Control (S3 RTC)== quando houver SLA estrito de replicação regulatória: garante ==99,99% dos objetos em até 15 min==, monitorado pelo CloudWatch.
 
 - Desacoplar camadas com filas SQS e buffers Kinesis para reter dados caso a aplicação secundária enfrente gargalo de warmup durante um chaveamento de emergência.
 
@@ -150,7 +148,7 @@ Qual solução arquitetural atende a esses requisitos com o menor esforço opera
 
 - **Alternativa A (Incorreta):** Uma política de bucket (Bucket Policy) com Deny explícito para * pode ser alterada, afrouxada ou excluída pelo usuário root da conta AWS ou por identidades com a permissão s3:PutBucketPolicy. Isso viola frontalmente o requisito de blindagem até mesmo contra o usuário root.
 
-- **Alternativa B (Correta):** O <mark style="background-color: #b7f7c4; color: #000000;">S3 Object Lock no modo Compliance</mark> atende requisitos regulatórios rígidos (ex.: SEC Rule 17a-4). Com S3 Versioning ativado, ==nem mesmo o usuário root== pode deletar uma versão protegida ou reduzir a retenção.
+- **Alternativa B (Correta):** O ==S3 Object Lock no modo Compliance== atende requisitos regulatórios rígidos (ex.: SEC Rule 17a-4). Com S3 Versioning ativado, ==nem mesmo o usuário root== pode deletar uma versão protegida ou reduzir a retenção.
 
 - **Alternativa C (Incorreta):** O modo Governance permite que identidades com a permissão s3:BypassGovernanceRetention excluam arquivos ou desativem o bloqueio. Embora SCPs bloqueiem contas-membro, o usuário root da conta de gerenciamento (Management Account) ainda teria poder de intervenção, tornando-o frágil perante auditorias de modo Compliance.
 
@@ -173,7 +171,7 @@ Qual desenho arquitetural atende a todas as restrições com a melhor relação 
 
 - **Alternativa A (Incorreta):** Snapshots efetuados em intervalos de 4 horas geram um RPO de até 4 horas, o que infringe categoricamente o limite estipulado de RPO < 5 minutos. Adicionalmente, restaurar um cluster Aurora volumoso a partir de um snapshot consome mais de 15 minutos, estourando também o RTO.
 
-- **Alternativa B (Correta):** O <mark style="background-color: #b7f7c4; color: #000000;">Aurora Global Database</mark> fornece ==RPO < 1 segundo== via replicação dedicada no storage layer. A estratégia <mark style="background-color: #b7f7c4; color: #000000;">Warm Standby</mark> mantém uma fração mínima de EC2s e escala via Auto Scaling durante a promoção, cumprindo o RTO de 15 minutos sem duplicar 100% da infraestrutura.
+- **Alternativa B (Correta):** O ==Aurora Global Database== fornece ==RPO < 1 segundo== via replicação dedicada no storage layer. A estratégia ==Warm Standby== mantém uma fração mínima de EC2s e escala via Auto Scaling durante a promoção, cumprindo o RTO de 15 minutos sem duplicar 100% da infraestrutura.
 
 - **Alternativa C (Incorreta):** A alternativa viola o requisito orçamentário explícito da diretoria, que baniu a duplicidade de 100% da frota EC2 na região secundária de forma simultânea e permanente.
 

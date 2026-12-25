@@ -1,8 +1,6 @@
 # Aula 13 AWS SAA-C03 — Segurança Avançada, Criptografia e Governança (KMS, Secrets Manager, WAF, Shield, GuardDuty, Macie e Config)
 
 > **Foco:** Domínio 1 — Arquiteturas Seguras (30% do exame) | **Semana 7 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -16,27 +14,27 @@ O **Domínio 1 (Design Secure Architectures)** representa **30% da prova SAA-C03
 - **Tipos de Chaves:**
   - **AWS Owned Keys:** Gerenciadas pela AWS em múltiplas contas (gratuitas, ==sem auditoria/visibilidade==).
   - **AWS Managed Keys (`aws/s3`, `aws/ebs`):** Criadas na conta para um serviço específico; ==rotação anual== (==sem controle de Key Policy==).
-  - **Customer Managed Keys (CMK):** Criadas e gerenciadas por você. Permitem <mark style="background-color: #b7f7c4; color: #000000;">Key Policies customizadas</mark>, <mark style="background-color: #b7f7c4; color: #000000;">compartilhamento cross-account</mark>, rotação automática (padrão anual, configurável de ==90 a 2.560 dias==) e agendamento de exclusão (==7 a 30 dias==).
+  - **Customer Managed Keys (CMK):** Criadas e gerenciadas por você. Permitem ==Key Policies customizadas==, ==compartilhamento cross-account==, rotação automática (padrão anual, configurável de ==90 a 2.560 dias==) e agendamento de exclusão (==7 a 30 dias==).
 - **Envelope Encryption:** Para arquivos maiores que ==4 KB==, o KMS gera uma *Data Key* que criptografa os dados localmente; a *Data Key* criptografada é armazenada junto ao dado.
 
 ## AWS Secrets Manager vs. SSM Parameter Store
 
-- **AWS Secrets Manager:** Focado em **credenciais sensíveis** (RDS/Aurora/Redshift, chaves de API). Diferencial crítico: <mark style="background-color: #b7f7c4; color: #000000;">rotação automática nativa</mark> via Lambda e replicação **Multi-Region**. Custo por segredo/mês + chamadas de API.
+- **AWS Secrets Manager:** Focado em **credenciais sensíveis** (RDS/Aurora/Redshift, chaves de API). Diferencial crítico: ==rotação automática nativa== via Lambda e replicação **Multi-Region**. Custo por segredo/mês + chamadas de API.
 - **Systems Manager (SSM) Parameter Store:** Armazenamento hierárquico (`String`, `StringList`, `SecureString` com KMS). ==Standard é gratuito==; ==não possui rotação nativa==.
 
 ## Proteção de Borda e Rede: AWS WAF vs. AWS Shield
 
-- **AWS WAF (Web Application Firewall — Camada 7):** Protege **CloudFront, ALB, API Gateway e AppSync** contra <mark style="background-color: #b7f7c4; color: #000000;">SQLi, XSS e rate-limiting</mark> por IP e *geo-blocking*.
+- **AWS WAF (Web Application Firewall — Camada 7):** Protege **CloudFront, ALB, API Gateway e AppSync** contra ==SQLi, XSS e rate-limiting== por IP e *geo-blocking*.
 - **AWS Shield (Proteção DDoS — Camadas 3 e 4):**
   - **Shield Standard:** ==Gratuito e automático== para todos os clientes AWS (DDoS L3/L4).
-  - **Shield Advanced:** Pago (`$3.000/mês`), cobre ==L3/L4/L7==, <mark style="background-color: #b7f7c4; color: #000000;">SRT 24x7</mark> (ex-DRT) e **proteção financeira** contra picos de escala DDoS.
+  - **Shield Advanced:** Pago (`$3.000/mês`), cobre ==L3/L4/L7==, ==SRT 24x7== (ex-DRT) e **proteção financeira** contra picos de escala DDoS.
 
 ## Detecção de Ameaças, Dados Sensíveis e Conformidade
 
 - **Amazon GuardDuty:** Detecção inteligente de ameaças usando ML em **CloudTrail, VPC Flow Logs, DNS Logs e EKS Audit Logs** ==sem agentes==.
-- **Amazon Macie:** Usa ML e *pattern matching* para descobrir <mark style="background-color: #b7f7c4; color: #000000;">dados sensíveis (PII) no S3</mark>.
-- **AWS Config:** Audita configurações e detecta *configuration drift* com <mark style="background-color: #b7f7c4; color: #000000;">remediação automática</mark> via SSM Automation.
-- **Amazon Inspector:** Varredura contínua de vulnerabilidades (**CVEs**) em <mark style="background-color: #b7f7c4; color: #000000;">EC2, ECR e Lambda</mark>.
+- **Amazon Macie:** Usa ML e *pattern matching* para descobrir ==dados sensíveis (PII) no S3==.
+- **AWS Config:** Audita configurações e detecta *configuration drift* com ==remediação automática== via SSM Automation.
+- **Amazon Inspector:** Varredura contínua de vulnerabilidades (**CVEs**) em ==EC2, ECR e Lambda==.
 
 ---
 
@@ -115,7 +113,7 @@ Uma empresa de saúde armazena milhões de documentos médicos em buckets do **A
 
 ### Gabarito Comentado: C
 
-- **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">Amazon Macie</mark> usa **ML e pattern matching** para classificar <mark style="background-color: #b7f7c4; color: #000000;">dados sensíveis (PII) no S3</mark>, integrando-se nativamente ao **AWS Security Hub**.
+- **Por que está correta:** O ==Amazon Macie== usa **ML e pattern matching** para classificar ==dados sensíveis (PII) no S3==, integrando-se nativamente ao **AWS Security Hub**.
 - **Por que as outras falham:**
   - **A:** GuardDuty detecta ameaças e atividades suspeitas em logs (CloudTrail, VPC Flow, DNS), não inspeciona conteúdo de arquivos para PII.
   - **B:** Inspector verifica vulnerabilidades de software (CVEs) em EC2, ECR e Lambda.
@@ -134,7 +132,7 @@ Uma aplicação web crítica hospedada atrás de um **Application Load Balancer 
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">AWS WAF</mark> atua na **Camada 7 (HTTP/HTTPS)**, protege contra **SQL Injection** (*AWS Managed Rules*) e oferece <mark style="background-color: #b7f7c4; color: #000000;">rate-based rules</mark> para bloquear automaticamente IPs abusivos.
+- **Por que está correta:** O ==AWS WAF== atua na **Camada 7 (HTTP/HTTPS)**, protege contra **SQL Injection** (*AWS Managed Rules*) e oferece ==rate-based rules== para bloquear automaticamente IPs abusivos.
 - **Por que as outras falham:**
   - **A:** NACLs operam em L3/L4 (IP/porta), não inspecionam payload HTTP (SQLi) e não fazem *rate limiting*.
   - **C:** Shield Standard protege apenas contra DDoS volumétrico de camada 3 e 4, não contra SQL Injection ou força bruta L7.

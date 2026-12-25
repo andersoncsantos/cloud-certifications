@@ -1,8 +1,6 @@
 # Aula 11 AWS SAA-C03 — Serviços de Integração e Desacoplamento (SQS, SNS, EventBridge e Step Functions)
 
 > **Foco:** Domínio 2 — Arquiteturas Resilientes (26% do exame) & Domínio 3 — Alta Performance (24%) | **Semana 6 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -15,11 +13,11 @@ Na prova **SAA-C03**, o desacoplamento de aplicações é um dos padrões mais c
 - **Modelo:** Consumidores fazem *pull* (polling) das mensagens. Desacopla produtor e consumidor.
 - **Tipos de Fila:**
   - **Standard Queue:** Throughput praticamente ilimitado, entrega ==at-least-once== e ordenação ==best-effort== (pode haver duplicatas e fora de ordem).
-  - **FIFO Queue (`.fifo`):** Ordenação estrita e processamento <mark style="background-color: #b7f7c4; color: #000000;">exactly-once</mark>. Throughput padrão de ==300 msg/s== (`3.000 msg/s` com batching; maior com *High Throughput Mode*).
+  - **FIFO Queue (`.fifo`):** Ordenação estrita e processamento ==exactly-once==. Throughput padrão de ==300 msg/s== (`3.000 msg/s` com batching; maior com *High Throughput Mode*).
 - **Conceitos-Chave de Prova:**
   - **Visibility Timeout:** Tempo em que a mensagem fica oculta após leitura (padrão ==30s; máx. 12h==). Se o consumidor falhar, ela volta para a fila.
   - **Dead-Letter Queue (DLQ):** Fila auxiliar para onde mensagens que falham após `maxReceiveCount` tentativas são enviadas para análise posterior.
-  - **Long Polling (`WaitTimeSeconds` 1–20s):** Reduz chamadas vazias e <mark style="background-color: #b7f7c4; color: #000000;">diminui custos e latência</mark>.
+  - **Long Polling (`WaitTimeSeconds` 1–20s):** Reduz chamadas vazias e ==diminui custos e latência==.
   - **Message Retention:** Padrão de 4 dias (configurável de 1 minuto a ==14 dias==).
   - **Tamanho Máximo:** ==1 MiB (1.048.576 bytes)== *(anteriormente 256 KB; para payloads maiores, use o SQS Extended Client Library com Amazon S3)*.
 
@@ -27,7 +25,7 @@ Na prova **SAA-C03**, o desacoplamento de aplicações é um dos padrões mais c
 
 - **Modelo:** *Push* (um produtor publica em um tópico e **múltiplos assinantes** recebem simultaneamente).
 - **Assinantes Suportados:** SQS, Lambda, HTTP/HTTPS, Email, SMS, Kinesis Data Firehose, Mobile Push.
-- **Padrão Fan-out:** Publicar uma única mensagem em um tópico **SNS** que envia cópias para <mark style="background-color: #b7f7c4; color: #000000;">múltiplas filas SQS</mark> independentes (ex.: processamento de pedido + faturamento + estoque + e-mail).
+- **Padrão Fan-out:** Publicar uma única mensagem em um tópico **SNS** que envia cópias para ==múltiplas filas SQS== independentes (ex.: processamento de pedido + faturamento + estoque + e-mail).
 - **Message Filtering:** Permite filtrar mensagens por atributos usando *Subscription Filter Policies* (evita que consumidores recebam eventos irrelevantes).
 - **SNS FIFO:** Garante ordenação e entrega *exactly-once*, porém ==apenas assinantes SQS FIFO== são suportados.
 
@@ -117,7 +115,7 @@ Um sistema de e-commerce processa pedidos por meio de uma aplicação web que en
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O padrão <mark style="background-color: #b7f7c4; color: #000000;">SNS + SQS (Fan-out)</mark> entrega uma cópia para **todos os microsserviços** ao mesmo tempo, enquanto as <mark style="background-color: #b7f7c4; color: #000000;">filas SQS individuais</mark> garantem persistência (até 14 dias) e processamento independente.
+- **Por que está correta:** O padrão ==SNS + SQS (Fan-out)== entrega uma cópia para **todos os microsserviços** ao mesmo tempo, enquanto as ==filas SQS individuais== garantem persistência (até 14 dias) e processamento independente.
 - **Por que as outras falham:**
   - **A:** Em uma única fila SQS, cada mensagem é consumida por **apenas um** microsserviço (competindo entre si).
   - **C:** Chamadas síncronas acoplam os serviços e podem perder pedidos se um microsserviço cair.
@@ -136,7 +134,7 @@ Uma empresa financeira precisa integrar eventos provenientes de um **software Sa
 
 ### Gabarito Comentado: C
 
-- **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">Amazon EventBridge</mark> possui integração nativa com **SaaS de terceiros**, oferece **filtragem JSON** (*content-based filtering*) e suporta nativamente <mark style="background-color: #b7f7c4; color: #000000;">Archive & Replay</mark>.
+- **Por que está correta:** O ==Amazon EventBridge== possui integração nativa com **SaaS de terceiros**, oferece **filtragem JSON** (*content-based filtering*) e suporta nativamente ==Archive & Replay==.
 - **Por que as outras falham:**
   - **A:** SQS não possui integração nativa com SaaS nem recurso nativo de Archive & Replay por 30 dias.
   - **B:** SNS não arquiva eventos para replay e não tem integração SaaS nativa.

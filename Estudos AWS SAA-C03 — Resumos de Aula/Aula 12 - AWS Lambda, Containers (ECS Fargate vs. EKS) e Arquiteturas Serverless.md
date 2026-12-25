@@ -1,8 +1,6 @@
 # Aula 12 AWS SAA-C03 — AWS Lambda, Containers (ECS/Fargate vs. EKS) e Arquiteturas Serverless
 
 > **Foco:** Domínio 3 — Arquiteturas de Alta Performance (24% do exame) & Domínio 4 — Arquiteturas Otimizadas em Custo (20%) | **Semana 6 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -20,20 +18,20 @@ Na prova **SAA-C03**, escolher entre **EC2**, **Containers (ECS/EKS com EC2 ou F
   - **Tamanho do pacote:** `50 MB` (zip) / `250 MB` (deszipado) ou ==10 GB via Container Image (ECR)==.
 - **Cold Start vs. Provisioned Concurrency:**
   - **Cold Start:** Latência inicial ao subir um novo ambiente de execução (comum em runtimes JVM/Java/Kotlin ou dentro de VPCs no passado).
-  - **Provisioned Concurrency:** Mantém ambientes pré-aquecidos para <mark style="background-color: #b7f7c4; color: #000000;">eliminar cold starts</mark> em APIs sensíveis a latência (custo adicional contínuo).
-  - **SnapStart (Java/.NET/Python):** <mark style="background-color: #b7f7c4; color: #000000;">Snapshot da microVM inicializada</mark> para acelerar cold starts sem custo de concorrência provisionada.
+  - **Provisioned Concurrency:** Mantém ambientes pré-aquecidos para ==eliminar cold starts== em APIs sensíveis a latência (custo adicional contínuo).
+  - **SnapStart (Java/.NET/Python):** ==Snapshot da microVM inicializada== para acelerar cold starts sem custo de concorrência provisionada.
 - **Lambda na VPC:** Conectada via Hyperplane ENIs para acessar recursos privados (**RDS, ElastiCache**). Requer **NAT Gateway** (ou **VPC Endpoints**) para acessar a internet ou outros serviços AWS.
 
 ## Amazon ECS vs. Amazon EKS (Orquestração de Containers)
 
 - **Amazon ECR (Elastic Container Registry):** Registro gerenciado e seguro para armazenar imagens Docker/OCI (suporta *image scanning* e *lifecycle policies*).
-- **Amazon ECS (Elastic Container Service):** Orquestrador proprietário da AWS. <mark style="background-color: #b7f7c4; color: #000000;">Menor esforço operacional</mark>, integração nativa com ALB, IAM, CloudWatch e VPC.
-- **Amazon EKS (Elastic Kubernetes Service):** Kubernetes gerenciado. Ideal para <mark style="background-color: #b7f7c4; color: #000000;">portabilidade multi-cloud</mark>, Kubernetes on-premises ou ecossistema CNCF (Helm, Istio, Operators).
+- **Amazon ECS (Elastic Container Service):** Orquestrador proprietário da AWS. ==Menor esforço operacional==, integração nativa com ALB, IAM, CloudWatch e VPC.
+- **Amazon EKS (Elastic Kubernetes Service):** Kubernetes gerenciado. Ideal para ==portabilidade multi-cloud==, Kubernetes on-premises ou ecossistema CNCF (Helm, Istio, Operators).
 
 ## Modelos de Execução (Launch Types): EC2 vs. AWS Fargate
 
 - **EC2 Launch Type:** Você gerencia instâncias EC2 (AMIs, patches, scaling do cluster, *bin packing*). Maior controle de SO/GPU e menor custo em cargas constantes com Reserved Instances/Savings Plans.
-- **AWS Fargate (Serverless Containers):** Define apenas **CPU e memória por Task/Pod**. <mark style="background-color: #b7f7c4; color: #000000;">Zero gerenciamento de EC2</mark>, sem limite de 15 minutos. Suporta <mark style="background-color: #b7f7c4; color: #000000;">Fargate Spot</mark> (==até 70% de desconto== para tarefas tolerantes a interrupção).
+- **AWS Fargate (Serverless Containers):** Define apenas **CPU e memória por Task/Pod**. ==Zero gerenciamento de EC2==, sem limite de 15 minutos. Suporta ==Fargate Spot== (==até 70% de desconto== para tarefas tolerantes a interrupção).
 
 ---
 
@@ -101,7 +99,7 @@ Uma equipe está migrando uma aplicação de processamento de vídeo em contêin
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** O processamento dura `40–90 minutos`, ultrapassando o limite de ==15 minutos do AWS Lambda==. O <mark style="background-color: #b7f7c4; color: #000000;">ECS com AWS Fargate</mark> executa contêineres sem gerenciar EC2, e <mark style="background-color: #b7f7c4; color: #000000;">Fargate Spot</mark> reduz custos em ==até 70%==.
+- **Por que está correta:** O processamento dura `40–90 minutos`, ultrapassando o limite de ==15 minutos do AWS Lambda==. O ==ECS com AWS Fargate== executa contêineres sem gerenciar EC2, e ==Fargate Spot== reduz custos em ==até 70%==.
 - **Por que as outras falham:**
   - **A:** AWS Lambda possui timeout máximo rígido de **15 minutos**.
   - **C:** EKS + nós EC2 24/7 traz alto custo e complexidade operacional desnecessária.
@@ -120,7 +118,7 @@ Uma empresa opera uma API crítica baseada em **AWS Lambda** que se conecta a um
 
 ### Gabarito Comentado: B
 
-- **Por que está correta:** Funções Lambda abrem muitas conexões efêmeras em paralelo. O <mark style="background-color: #b7f7c4; color: #000000;">Amazon RDS Proxy</mark> atua como pool de conexões gerenciado, evitando o esgotamento (`too many connections`).
+- **Por que está correta:** Funções Lambda abrem muitas conexões efêmeras em paralelo. O ==Amazon RDS Proxy== atua como pool de conexões gerenciado, evitando o esgotamento (`too many connections`).
 - **Por que as outras falham:**
   - **A:** Mais memória aumenta vCPU/RAM da Lambda, agravando ainda mais o paralelismo e o número de conexões no banco.
   - **C:** Memcached é um cache volátil e não substitui um banco relacional transacional (RDS).

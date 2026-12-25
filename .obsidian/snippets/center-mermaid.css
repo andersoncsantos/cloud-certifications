@@ -1,0 +1,13 @@
+/* Center-align Mermaid diagrams in Obsidian Reading View & Live Preview */
+.markdown-rendered .mermaid,
+.cm-embed-block.cm-lang-mermaid .mermaid,
+.block-language-mermaid {
+  display: flex;
+  justify-content: center;
+}
+
+.markdown-rendered .mermaid svg,
+.block-language-mermaid svg {
+  margin-left: auto;
+  margin-right: auto;
+}

@@ -1,8 +1,6 @@
 # Aula 07 AWS SAA-C03 — Armazenamento na AWS em Profundidade (EBS, EFS, FSx e S3 Performance)
 
 > **Foco:** Domínio 3 — Arquiteturas de Alta Performance (24% do exame) | **Semana 4 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -12,7 +10,7 @@
 
 O Amazon Elastic Block Store (EBS) disponibiliza volumes de armazenamento em nível de bloco persistentes e acoplados via rede a instâncias EC2 dentro da mesma Zona de Disponibilidade (AZ).
 
-- **gp3 (General Purpose SSD):** Volume padrão recomendado. Base gratuita de ==3.000 IOPS e 125 MiB/s==, escalando até ==80.000 IOPS, 2.000 MiB/s e 64 TiB== <mark style="background-color: #b7f7c4; color: #000000;">independente do tamanho</mark> (ao contrário do `gp2`). *(Em AWS Outposts: 16 TiB, 16.000 IOPS, 1.000 MiB/s).*
+- **gp3 (General Purpose SSD):** Volume padrão recomendado. Base gratuita de ==3.000 IOPS e 125 MiB/s==, escalando até ==80.000 IOPS, 2.000 MiB/s e 64 TiB== ==independente do tamanho== (ao contrário do `gp2`). *(Em AWS Outposts: 16 TiB, 16.000 IOPS, 1.000 MiB/s).*
 
 - **io2 / io2 Block Express (Provisioned IOPS SSD):** Para bancos críticos I/O-bound: ==99,999% de durabilidade==, até `256.000 IOPS` e `4.000 MB/s`. Suporta **EBS Multi-Attach** em até ==16 instâncias EC2 Nitro== na mesma AZ.
 
@@ -42,7 +40,7 @@ Sistemas de arquivos totalmente gerenciados com compatibilidade total para motor
 
 - **Amazon FSx for Windows File Server:** Nativo Windows com ==SMB/NTFS e Active Directory== (AWS Managed AD ou Self-Managed AD), cotas e DFS Namespaces.
 
-- **Amazon FSx for Lustre:** POSIX de alta performance para HPC e ML com <mark style="background-color: #b7f7c4; color: #000000;">integração bidirecional nativa ao S3</mark>.
+- **Amazon FSx for Lustre:** POSIX de alta performance para HPC e ML com ==integração bidirecional nativa ao S3==.
 
 - **Amazon FSx for NetApp ONTAP:** Entrega todas as funcionalidades e protocolos do NetApp (NFS, SMB, iSCSI), compressão inline e snapshots avançados multiplataforma.
 
@@ -50,11 +48,11 @@ Sistemas de arquivos totalmente gerenciados com compatibilidade total para motor
 
 ## Recursos de Performance no Amazon S3
 
-- **Multipart Upload:** Envio concorrente em partes. ==Obrigatório acima de 5 GB== e <mark style="background-color: #b7f7c4; color: #000000;">recomendado acima de 100 MB</mark>.
+- **Multipart Upload:** Envio concorrente em partes. ==Obrigatório acima de 5 GB== e ==recomendado acima de 100 MB==.
 
 - **Byte-Range Fetches:** Requisições HTTP paralelas por intervalo (`Range: bytes=x-y`) para maximizar leitura de grandes arquivos.
 
-- **S3 Transfer Acceleration:** Otimiza uploads globais via <mark style="background-color: #b7f7c4; color: #000000;">Edge Locations do CloudFront</mark> usando o backbone privado AWS.
+- **S3 Transfer Acceleration:** Otimiza uploads globais via ==Edge Locations do CloudFront== usando o backbone privado AWS.
 
 ---
 
@@ -120,11 +118,11 @@ flowchart TB
 
 | **Cenário de Negócio / Carga de Trabalho** | **Solução Arquitetural Recomendada** | **Decisão Arquitetural e Trade-offs** |
 | --- | --- | --- |
-| Banco de dados relacional em EC2 exigindo 12.000 IOPS em volume de apenas 200 GB | <mark style="background-color: #b7f7c4; color: #000000;">Amazon EBS gp3</mark> (ou `io2` para 99,999%) | `gp3` desacopla IOPS/throughput do tamanho. ==`gp2` limitaria a 600 IOPS== (`3 IOPS/GB`). |
-| Frota web Linux em Auto Scaling Multi-AZ compartilhando uploads e arquivos de sessão | <mark style="background-color: #b7f7c4; color: #000000;">Amazon EFS</mark> (Elastic Throughput + EFS IA) | ==EBS é zonal== e não monta entre AZs. FSx Windows é inadequado para Linux. |
-| Aplicação corporativa Windows legada exigindo SMB, ACLs NTFS e Active Directory | <mark style="background-color: #b7f7c4; color: #000000;">FSx for Windows File Server</mark> (Multi-AZ) | ==EFS suporta apenas NFSv4/Linux==, sem permissões NTFS nem AD nativo. |
-| Cargas de HPC e Machine Learning lendo dataset de 50 TB no S3 com latência sub-milissegundo | <mark style="background-color: #b7f7c4; color: #000000;">FSx for Lustre</mark> vinculado ao S3 | EFS não atinge throughput paralelo/latência de HPC; Lustre integra-se nativamente ao S3. |
-| Usuários dispersos globalmente fazendo upload diário de arquivos de mídia de 10 GB para o S3 | <mark style="background-color: #b7f7c4; color: #000000;">Multipart Upload + Transfer Acceleration</mark> | Uploads diretos sofrem latência transcontinental; CloudFront Edge acelera a rota. |
+| Banco de dados relacional em EC2 exigindo 12.000 IOPS em volume de apenas 200 GB | ==Amazon EBS gp3== (ou `io2` para 99,999%) | `gp3` desacopla IOPS/throughput do tamanho. ==`gp2` limitaria a 600 IOPS== (`3 IOPS/GB`). |
+| Frota web Linux em Auto Scaling Multi-AZ compartilhando uploads e arquivos de sessão | ==Amazon EFS== (Elastic Throughput + EFS IA) | ==EBS é zonal== e não monta entre AZs. FSx Windows é inadequado para Linux. |
+| Aplicação corporativa Windows legada exigindo SMB, ACLs NTFS e Active Directory | ==FSx for Windows File Server== (Multi-AZ) | ==EFS suporta apenas NFSv4/Linux==, sem permissões NTFS nem AD nativo. |
+| Cargas de HPC e Machine Learning lendo dataset de 50 TB no S3 com latência sub-milissegundo | ==FSx for Lustre== vinculado ao S3 | EFS não atinge throughput paralelo/latência de HPC; Lustre integra-se nativamente ao S3. |
+| Usuários dispersos globalmente fazendo upload diário de arquivos de mídia de 10 GB para o S3 | ==Multipart Upload + Transfer Acceleration== | Uploads diretos sofrem latência transcontinental; CloudFront Edge acelera a rota. |
 
 ---
 
@@ -183,7 +181,7 @@ Qual solução de armazenamento atende aos requisitos com a maior performance e 
 
 - **Alternativa B está incorreta:** Embora o EFS atenda a ambientes Linux Multi-AZ, ele não é projetado para latências sub-milissegundo de throughput de centenas de GB/s exigidas por HPC; ademais, o uso de DataSync cria atrito operacional e atrasos na sincronização dos resultados com o S3.
 
-- **Alternativa C está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">Amazon FSx for Lustre</mark> é projetado para HPC e ML, com <mark style="background-color: #b7f7c4; color: #000000;">integração bidirecional ao S3</mark> e latência sub-milissegundo.
+- **Alternativa C está correta:** O ==Amazon FSx for Lustre== é projetado para HPC e ML, com ==integração bidirecional ao S3== e latência sub-milissegundo.
 
 - **Alternativa D está incorreta:** O EBS Multi-Attach possui um limite estrito de até 16 instâncias EC2 simultâneas na mesma AZ, o que inviabiliza o atendimento a "centenas de instâncias", além de exigir um sistema de arquivos de cluster gerenciado pelo cliente.
 
@@ -204,7 +202,7 @@ Qual estratégia de armazenamento atende plenamente a esses requisitos arquitetu
 
 - **Alternativa A está incorreta:** O Amazon EFS é um sistema nativo NFSv4 focado em ecossistemas Linux; o suporte a sistemas Windows é restrito e não fornece integração nativa com recursos corporativos NTFS e AD.
 
-- **Alternativa B está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">FSx for Windows File Server</mark> oferece suporte nativo a ==SMB, NTFS e Active Directory==, com implantação Multi-AZ gerenciada.
+- **Alternativa B está correta:** O ==FSx for Windows File Server== oferece suporte nativo a ==SMB, NTFS e Active Directory==, com implantação Multi-AZ gerenciada.
 
 - **Alternativa C está incorreta:** Volumes gp3 não oferecem suporte ao EBS Multi-Attach (exclusivo para io1 e io2). Além disso, o EBS Multi-Attach não suporta múltiplas instâncias em Zonas de Disponibilidade distintas (recurso puramente zonal).
 

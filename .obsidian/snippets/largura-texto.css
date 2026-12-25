@@ -1,0 +1,5 @@
+body {
+  /* O padrão do Obsidian é 700px. Escolha uma das opções abaixo: */
+  /* --file-line-width: 1050px; Largura fixa maior */
+  --file-line-width: 65%; /* Ou use porcentagem para se adaptar ao tamanho da janela */
+}

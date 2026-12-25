@@ -1,8 +1,6 @@
 # Aula 08 AWS SAA-C03 — Bancos de Dados de Alta Performance, Cache e Escalabilidade (RDS, Aurora, DynamoDB e ElastiCache)
 
 > **Foco:** Domínio 3 — Arquiteturas de Alta Performance (24% do exame) | **Semana 4 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -15,11 +13,11 @@ A escolha correta do banco de dados na prova SAA-C03 depende de identificar o **
 * **Amazon RDS (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server):**
   * **Multi-AZ (Alta Disponibilidade):** Provisiona uma réplica *standby* síncrona em outra AZ. O *failover* é automático via DNS (tipicamente 60–120 segundos). ==Standby NÃO atende leitura.==
   * **Read Replicas (Escalabilidade de Leitura):** Replicação **assíncrona** (até ==15 réplicas== no RDS MySQL/PostgreSQL/MariaDB). Permite descarregar queries de leitura/relatórios e pode ser promovida a banco primário em um desastre (*cross-region*).
-  * **RDS Proxy:** <mark style="background-color: #b7f7c4; color: #000000;">Pool de conexões gerenciado</mark> para aplicações *serverless* (AWS Lambda) que acelera o *failover* em até 66%.
+  * **RDS Proxy:** ==Pool de conexões gerenciado== para aplicações *serverless* (AWS Lambda) que acelera o *failover* em até 66%.
 * **Amazon Aurora (MySQL / PostgreSQL compatível):**
   * **Arquitetura de Armazenamento Desacoplada:** O storage é distribuído, autoescalável (até ==256 TiB==, dependendo da engine; antes 128 TiB) e mantém ==6 cópias em 3 AZs== (tolera perda de até 2 AZs na escrita e 3 AZs na leitura).
   * **Performance e Réplicas:** Até 5x mais rápido que MySQL padrão e 3x mais rápido que PostgreSQL. Suporta até ==15 Aurora Replicas== compartilhando o mesmo volume de storage (latência < 10 ms).
-  * **Aurora Serverless v2:** <mark style="background-color: #b7f7c4; color: #000000;">Escala em ACUs instantaneamente</mark>, ideal para workloads intermitentes ou imprevisíveis.
+  * **Aurora Serverless v2:** ==Escala em ACUs instantaneamente==, ideal para workloads intermitentes ou imprevisíveis.
   * **Aurora Global Database:** Replicação física *cross-region* (==RPO em segundos, RTO < 1 min==).
 
 ## Amazon DynamoDB (NoSQL — Chave-Valor / Documento)
@@ -31,15 +29,15 @@ A escolha correta do banco de dados na prova SAA-C03 depende de identificar o **
 * **Consistência de Leitura:**
   * **Eventually Consistent (padrão):** Consome ==0,5 RCU por 4 KB== (metade do custo). Pode retornar dados levemente defasados por frações de segundo após uma escrita.
   * **Strongly Consistent:** Consome ==1 RCU por 4 KB==. Garante o valor mais recente já confirmado.
-* **DynamoDB Accelerator (DAX):** Cache em memória gerenciado que reduz a latência para <mark style="background-color: #b7f7c4; color: #000000;">microssegundos</mark> sem alterar a lógica da aplicação (compatível com a API do DynamoDB).
-* **DynamoDB Global Tables:** Replicação <mark style="background-color: #b7f7c4; color: #000000;">multi-region, multi-active</mark> gerenciada para aplicações globais de baixa latência.
+* **DynamoDB Accelerator (DAX):** Cache em memória gerenciado que reduz a latência para ==microssegundos== sem alterar a lógica da aplicação (compatível com a API do DynamoDB).
+* **DynamoDB Global Tables:** Replicação ==multi-region, multi-active== gerenciada para aplicações globais de baixa latência.
 
 ## Amazon ElastiCache (Cache em Memória — Sub-milissegundo)
 
 | Característica | ElastiCache for Redis / Valkey | ElastiCache for Memcached |
 | :--- | :--- | :--- |
 | **Estruturas de Dados** | Ricas (Strings, Lists, Sets, Sorted Sets, Hashes, Pub/Sub) | Simples (apenas Chave-Valor / Objetos) |
-| **Alta Disponibilidade** | <mark style="background-color: #b7f7c4; color: #000000;">Sim (Multi-AZ + auto-failover)</mark> | ==Não nativa== (nós independentes) |
+| **Alta Disponibilidade** | ==Sim (Multi-AZ + auto-failover)== | ==Não nativa== (nós independentes) |
 | **Persistência / Backup** | **Sim** (Snapshots RDB e AOF) | ==Não (volátil)== |
 | **Multi-threading** | Predominantemente single-thread (por core/shard) | **Sim** (arquitetura multi-threaded nativa) |
 | **Caso de Uso Típico** | Sessões web, leaderboards (Sorted Sets), filas, Pub/Sub | Cache simples e massivo de objetos/HTML onde perda de nó é tolerável |
@@ -87,11 +85,11 @@ flowchart TB
 
 | Cenário / Requisito no Exame | Solução Ideal | Distratores Comuns | Justificativa Técnica |
 | :--- | :--- | :--- | :--- |
-| **Aplicação em AWS Lambda abrindo milhares de conexões simultâneas e esgotando o RDS PostgreSQL.** | <mark style="background-color: #b7f7c4; color: #000000;">Amazon RDS Proxy</mark> | Aumentar classe da instância RDS; Adicionar mais Read Replicas | Funções Lambda abrem e fecham conexões efêmeras. O RDS Proxy mantém um pool persistente e reutiliza conexões. |
-| **Banco relacional com picos sazonais imprevisíveis e necessidade de zero gerenciamento de capacidade.** | <mark style="background-color: #b7f7c4; color: #000000;">Amazon Aurora Serverless v2</mark> | RDS Multi-AZ com Scheduled Scaling; DynamoDB | Aurora Serverless v2 ajusta ACUs instantaneamente sem downtime e mantém compatibilidade SQL. |
-| **Leaderboard de jogo em tempo real (ranking) e armazenamento de sessão com failover automático.** | <mark style="background-color: #b7f7c4; color: #000000;">ElastiCache (Redis/Valkey)</mark> | ElastiCache for Memcached; Amazon S3 | Redis suporta **Sorted Sets** para rankings nativos e oferece Multi-AZ com failover automático. |
-| **Reduzir pela metade o custo de leitura no DynamoDB quando consistência imediata não é exigida.** | <mark style="background-color: #b7f7c4; color: #000000;">Eventually Consistent Reads</mark> | Provisioned Capacity; Habilitar DAX | Consome ==0,5 RCU== em vez de `1 RCU` por `4 KB`. |
-| **Acelerar leituras repetitivas no DynamoDB de milissegundos para microssegundos sem reescrever queries.** | <mark style="background-color: #b7f7c4; color: #000000;">DynamoDB Accelerator (DAX)</mark> | Amazon CloudFront; S3 Transfer Acceleration | DAX atua como cache *write-through* compatível com as chamadas nativas da API do DynamoDB. |
+| **Aplicação em AWS Lambda abrindo milhares de conexões simultâneas e esgotando o RDS PostgreSQL.** | ==Amazon RDS Proxy== | Aumentar classe da instância RDS; Adicionar mais Read Replicas | Funções Lambda abrem e fecham conexões efêmeras. O RDS Proxy mantém um pool persistente e reutiliza conexões. |
+| **Banco relacional com picos sazonais imprevisíveis e necessidade de zero gerenciamento de capacidade.** | ==Amazon Aurora Serverless v2== | RDS Multi-AZ com Scheduled Scaling; DynamoDB | Aurora Serverless v2 ajusta ACUs instantaneamente sem downtime e mantém compatibilidade SQL. |
+| **Leaderboard de jogo em tempo real (ranking) e armazenamento de sessão com failover automático.** | ==ElastiCache (Redis/Valkey)== | ElastiCache for Memcached; Amazon S3 | Redis suporta **Sorted Sets** para rankings nativos e oferece Multi-AZ com failover automático. |
+| **Reduzir pela metade o custo de leitura no DynamoDB quando consistência imediata não é exigida.** | ==Eventually Consistent Reads== | Provisioned Capacity; Habilitar DAX | Consome ==0,5 RCU== em vez de `1 RCU` por `4 KB`. |
+| **Acelerar leituras repetitivas no DynamoDB de milissegundos para microssegundos sem reescrever queries.** | ==DynamoDB Accelerator (DAX)== | Amazon CloudFront; S3 Transfer Acceleration | DAX atua como cache *write-through* compatível com as chamadas nativas da API do DynamoDB. |
 
 ---
 
@@ -116,7 +114,7 @@ Uma plataforma de e-commerce executa seu backend em funções **AWS Lambda** que
 * **D)** Aumentar o tamanho da memória e o timeout das funções AWS Lambda para reutilizar conexões por mais tempo.
 
 ### Gabarito Comentado: A
-* **Por que está correta:** O <mark style="background-color: #b7f7c4; color: #000000;">Amazon RDS Proxy</mark> atua como um pool de conexões gerenciado, absorvendo os picos de abertura/fechamento de conexões efêmeras geradas pelo AWS Lambda e protegendo o banco contra exaustão de memória e CPU.
+* **Por que está correta:** O ==Amazon RDS Proxy== atua como um pool de conexões gerenciado, absorvendo os picos de abertura/fechamento de conexões efêmeras geradas pelo AWS Lambda e protegendo o banco contra exaustão de memória e CPU.
 * **Por que as outras falham:**
   * **B:** Exigiria refatoração completa da aplicação de SQL para NoSQL (alto esforço operacional).
   * **C:** O Multi-AZ adiciona uma réplica *standby* passiva apenas para failover; ela não recebe conexões nem aumenta o limite de conexões do nó primário.
@@ -134,7 +132,7 @@ Um aplicativo mobile utiliza o **Amazon DynamoDB** no modo Provisioned para arma
 * **D)** Habilitar o **DynamoDB Streams** integrado a uma função AWS Lambda para cachear os dados no Amazon S3.
 
 ### Gabarito Comentado: B
-* **Por que está correta:** No DynamoDB, leituras **Strongly Consistent** consomem ==1 RCU por 4 KB==, enquanto <mark style="background-color: #b7f7c4; color: #000000;">Eventually Consistent Reads</mark> (padrão) consomem apenas ==0,5 RCU por 4 KB== — reduzindo imediatamente o custo de leitura pela metade.
+* **Por que está correta:** No DynamoDB, leituras **Strongly Consistent** consomem ==1 RCU por 4 KB==, enquanto ==Eventually Consistent Reads== (padrão) consomem apenas ==0,5 RCU por 4 KB== — reduzindo imediatamente o custo de leitura pela metade.
 * **Por que as outras falham:**
   * **A:** O DAX adiciona o custo de um cluster de nós em memória (útil para microssegundos e redução de carga em tabelas já muito quentes, mas não é a mudança mais simples e gratuita quando a aplicação está pagando o dobro por consistência forte desnecessária).
   * **C:** O modo On-Demand costuma ser mais caro por requisição do que o modo Provisioned bem dimensionado para cargas constantes/previsíveis.

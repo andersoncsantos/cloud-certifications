@@ -1,8 +1,6 @@
 # Aula 01 AWS SAA-C03 — Arquitetura Multi-Conta, IAM Avançado e Governança com AWS Organizations e SCPs
 
 > **Foco:** Domínio 1 — Arquiteturas Seguras (30% do exame) | **Semana 1 de 12** | **Preparação para Fev/Mar 2027**
->
-> **Legenda de destaques:** 🟡 regras, conceitos críticos e armadilhas de prova | 🟢 boas práticas, soluções ideais e respostas corretas
 
 ---
 
@@ -14,7 +12,7 @@ A separação de cargas de trabalho em múltiplas contas AWS é a principal barr
 
 - **AWS Organizations**: Serviço central que consolida múltiplas contas sob uma raiz comum (Root), permitindo agrupamento em Unidades Organizacionais (OUs) e faturamento consolidado (Consolidated Billing).
 
-- **Consolidated Billing:** Consolidação contábil de encargos com ==agregação automática de faixas de desconto por volume== e compartilhamento de compromissos de capacidade (<mark style="background-color: #b7f7c4; color: #000000;">Savings Plans e instâncias reservadas</mark>).
+- **Consolidated Billing:** Consolidação contábil de encargos com ==agregação automática de faixas de desconto por volume== e compartilhamento de compromissos de capacidade (==Savings Plans e instâncias reservadas==).
 
 - **Service Control Policies (SCPs):** Guardrails organizacionais que atuam como ==filtros centrais de permissão máxima== (guardrails).
 
@@ -24,9 +22,9 @@ A separação de cargas de trabalho em múltiplas contas AWS é a principal barr
 
 - **Service-Linked Roles (SLRs):** Chamadas efetuadas internamente por SLRs para orquestração de serviços AWS são ==imunes a SCPs==.
 
-- **AWS IAM Identity Center (sucessor do AWS SSO):** Provedor de acesso federado que se integra a IdPs externos (ex.: Okta, Microsoft Entra ID) e utiliza <mark style="background-color: #b7f7c4; color: #000000;">Permission Sets</mark> provisionados dinamicamente via <mark style="background-color: #b7f7c4; color: #000000;">credenciais temporárias do AWS STS</mark>.
+- **AWS IAM Identity Center (sucessor do AWS SSO):** Provedor de acesso federado que se integra a IdPs externos (ex.: Okta, Microsoft Entra ID) e utiliza ==Permission Sets== provisionados dinamicamente via ==credenciais temporárias do AWS STS==.
 
-- **IAM Permission Boundaries:** ==Limites máximos de privilégio== atribuídos a entidades IAM (usuários/roles) para permitir a <mark style="background-color: #b7f7c4; color: #000000;">delegação segura</mark> de administração sem permitir escalonamento de privilégios (privilege escalation).
+- **IAM Permission Boundaries:** ==Limites máximos de privilégio== atribuídos a entidades IAM (usuários/roles) para permitir a ==delegação segura== de administração sem permitir escalonamento de privilégios (privilege escalation).
 
 ## Árvore Estrutural do AWS Organizations
 
@@ -72,7 +70,7 @@ flowchart TD
 | --- | --- | --- |
 | Definição | Permissões atreladas a papéis estáticos e grupos de trabalho. | Permissões calculadas em tempo de execução com base em tags/atributos. |
 | Chaves de Condição | `aws:PrincipalArn`, `iam:PassedToService` | ==`aws:PrincipalTag/${TagKey}`==, ==`aws:ResourceTag/${TagKey}`== |
-| Complexidade em Escala | Crescimento linear ou exponencial de IAM Roles e políticas à medida que novas equipes surgem. | <mark style="background-color: #b7f7c4; color: #000000;">Altamente escalável</mark>: uma única política cobre novos times via atribuição de tags. |
+| Complexidade em Escala | Crescimento linear ou exponencial de IAM Roles e políticas à medida que novas equipes surgem. | ==Altamente escalável==: uma única política cobre novos times via atribuição de tags. |
 | Flexibilidade | Rígida; alterações exigem atualização de políticas IAM individuais. | Dinâmica; novos recursos etiquetados herdam permissões imediatamente. |
 | Caso Típico no Exame | Ambientes corporativos tradicionais com responsabilidades estáticas. | Ambientes com desenvolvedores divididos por projetos, centros de custo ou ambientes (env=prod). |
 
@@ -82,12 +80,12 @@ flowchart TD
 
 | **Cenário / Requisito** | **Solução Arquitetural Ideal** | **Distratores Comuns Descartados** | **Justificativa Técnica do Trade-off** |
 | --- | --- | --- | --- |
-| Impedir globalmente que contas-membro desativem o AWS CloudTrail ou usem regiões não autorizadas. | <mark style="background-color: #b7f7c4; color: #000000;">Service Control Policy (SCP)</mark> anexada à Root ou OUs específicas. | IAM Policies locais; AWS Config com Auto-Remediation; Security Groups. | SCPs impedem a chamada de API na origem, inclusive para ==usuários root==. O Config apenas remedia após a ação já ter ocorrido. |
-| Permitir que desenvolvedores seniores criem IAM Roles sem que consigam elevar privilégios de administrador. | <mark style="background-color: #b7f7c4; color: #000000;">IAM Permission Boundary</mark> exigido condicionalmente via `iam:PermissionsBoundary`. | Negar acesso total ao console IAM; SCP bloqueando o serviço IAM; Deny policies ad-hoc. | Permission Boundaries definem o ==teto operacional== da role criada. Se a role tentar executar uma ação fora do boundary, a chamada é negada. |
-| Login unificado com federação corporativa SAML 2.0 / OIDC para centenas de contas AWS. | <mark style="background-color: #b7f7c4; color: #000000;">AWS IAM Identity Center</mark> centralizado na Management/Delegated Account. | IAM Users individuais em cada conta; Criação de AssumeRole scripts manuais via CLI. | Identity Center abstrai Permission Sets e credenciais temporárias do STS, evitando o anti-pattern de credenciais de longa duração. |
-| Compartilhamento de sub-redes VPC, Transit Gateways ou licenças de software entre contas sem duplicação. | <mark style="background-color: #b7f7c4; color: #000000;">AWS Resource Access Manager (RAM)</mark>. | VPC Peering complexo ponto a ponto; Implantação de infraestrutura duplicada por conta. | AWS RAM permite que recursos sejam compartilhados nativamente entre contas da Organization sem custos operacionais de duplicação. |
-| Implementação rápida de ambiente multi-conta em conformidade com baseline governado da AWS. | <mark style="background-color: #b7f7c4; color: #000000;">AWS Control Tower</mark> (orquestrando SCPs, AWS Organizations, Config e CloudTrail). | Scripting manual via CloudFormation/Terraform a partir do zero na Management Account. | Control Tower automatiza Account Factory e Guardrails preventivos e detectivos com manutenção contínua suportada pela AWS. |
-| Roteamento de tráfego IP estrito entre centenas de VPCs e redes On-Premises em topologia Hub-and-Spoke. | <mark style="background-color: #b7f7c4; color: #000000;">AWS Transit Gateway</mark> compartilhado via AWS RAM com peering entre regiões. | Amazon API Gateway; Malha completa de VPC Peering; Bastion hosts EC2 manuais. | API Gateway lida exclusivamente com tráfego ==HTTP/REST (L7)==, não atendendo roteamento de pacotes na camada de rede (L3/L4). |
+| Impedir globalmente que contas-membro desativem o AWS CloudTrail ou usem regiões não autorizadas. | ==Service Control Policy (SCP)== anexada à Root ou OUs específicas. | IAM Policies locais; AWS Config com Auto-Remediation; Security Groups. | SCPs impedem a chamada de API na origem, inclusive para ==usuários root==. O Config apenas remedia após a ação já ter ocorrido. |
+| Permitir que desenvolvedores seniores criem IAM Roles sem que consigam elevar privilégios de administrador. | ==IAM Permission Boundary== exigido condicionalmente via `iam:PermissionsBoundary`. | Negar acesso total ao console IAM; SCP bloqueando o serviço IAM; Deny policies ad-hoc. | Permission Boundaries definem o ==teto operacional== da role criada. Se a role tentar executar uma ação fora do boundary, a chamada é negada. |
+| Login unificado com federação corporativa SAML 2.0 / OIDC para centenas de contas AWS. | ==AWS IAM Identity Center== centralizado na Management/Delegated Account. | IAM Users individuais em cada conta; Criação de AssumeRole scripts manuais via CLI. | Identity Center abstrai Permission Sets e credenciais temporárias do STS, evitando o anti-pattern de credenciais de longa duração. |
+| Compartilhamento de sub-redes VPC, Transit Gateways ou licenças de software entre contas sem duplicação. | ==AWS Resource Access Manager (RAM)==. | VPC Peering complexo ponto a ponto; Implantação de infraestrutura duplicada por conta. | AWS RAM permite que recursos sejam compartilhados nativamente entre contas da Organization sem custos operacionais de duplicação. |
+| Implementação rápida de ambiente multi-conta em conformidade com baseline governado da AWS. | ==AWS Control Tower== (orquestrando SCPs, AWS Organizations, Config e CloudTrail). | Scripting manual via CloudFormation/Terraform a partir do zero na Management Account. | Control Tower automatiza Account Factory e Guardrails preventivos e detectivos com manutenção contínua suportada pela AWS. |
+| Roteamento de tráfego IP estrito entre centenas de VPCs e redes On-Premises em topologia Hub-and-Spoke. | ==AWS Transit Gateway== compartilhado via AWS RAM com peering entre regiões. | Amazon API Gateway; Malha completa de VPC Peering; Bastion hosts EC2 manuais. | API Gateway lida exclusivamente com tráfego ==HTTP/REST (L7)==, não atendendo roteamento de pacotes na camada de rede (L3/L4). |
 
 ---
 
@@ -95,17 +93,17 @@ flowchart TD
 
 ## Segurança
 
-- **MFA Obrigatório no Root:** Habilitar <mark style="background-color: #b7f7c4; color: #000000;">autenticação multifatorial baseada em hardware (FIDO2)</mark> na Management Account e guardar credenciais de emergência sob custódia física (break-glass).
+- **MFA Obrigatório no Root:** Habilitar ==autenticação multifatorial baseada em hardware (FIDO2)== na Management Account e guardar credenciais de emergência sob custódia física (break-glass).
 
-- **Eliminação de Credenciais de Longa Duração:** ==Banir Access Keys== para usuários humanos; adoção irrestrita de federação via <mark style="background-color: #b7f7c4; color: #000000;">IAM Identity Center</mark> e atribuição de <mark style="background-color: #b7f7c4; color: #000000;">IAM Roles</mark> para instâncias EC2 e AWS Lambda.
+- **Eliminação de Credenciais de Longa Duração:** ==Banir Access Keys== para usuários humanos; adoção irrestrita de federação via ==IAM Identity Center== e atribuição de ==IAM Roles== para instâncias EC2 e AWS Lambda.
 
-- **IAM Access Analyzer:** Configuração contínua na Organization para detectar <mark style="background-color: #b7f7c4; color: #000000;">compartilhamentos não intencionais</mark> de buckets S3, filas SQS e KMS Keys com identidades externas à organização.
+- **IAM Access Analyzer:** Configuração contínua na Organization para detectar ==compartilhamentos não intencionais== de buckets S3, filas SQS e KMS Keys com identidades externas à organização.
 
 ## Resiliência
 
 - **Isolamento de Service Quotas:** O uso de contas separadas por aplicação fragmenta os limites da API (ex.: chamadas EC2 DescribeInstances) e limites de recursos (ex.: 5 VPCs por região), impedindo que um ambiente de Sandbox esgote a cota de Produção.
 
-- **Log Archive Imutável:** Direcionamento de logs de auditoria (CloudTrail, VPC Flow Logs) para uma conta dedicada de Log Archive com <mark style="background-color: #b7f7c4; color: #000000;">S3 Object Lock em modo Compliance</mark> e políticas restritivas impedindo a exclusão acidental ou intencional de registros.
+- **Log Archive Imutável:** Direcionamento de logs de auditoria (CloudTrail, VPC Flow Logs) para uma conta dedicada de Log Archive com ==S3 Object Lock em modo Compliance== e políticas restritivas impedindo a exclusão acidental ou intencional de registros.
 
 ## Performance
 
@@ -132,7 +130,7 @@ Uma empresa de software em hipercrescimento precisa permitir que os engenheiros 
 
 ### Gabarito Comentado: B
 
-- **Por que a alternativa B está correta:** O mecanismo de <mark style="background-color: #b7f7c4; color: #000000;">IAM Permission Boundary</mark> foi desenhado especificamente para delegação de administração de permissões. Exigindo a condição `iam:PermissionsBoundary` na política dos desenvolvedores ao executar `iam:CreateRole`, garante-se que qualquer role criada herdará esse teto máximo de permissão. Mesmo com `AdministratorAccess` anexado, ==a role não acessará S3 ou CloudTrail== fora do Boundary.
+- **Por que a alternativa B está correta:** O mecanismo de ==IAM Permission Boundary== foi desenhado especificamente para delegação de administração de permissões. Exigindo a condição `iam:PermissionsBoundary` na política dos desenvolvedores ao executar `iam:CreateRole`, garante-se que qualquer role criada herdará esse teto máximo de permissão. Mesmo com `AdministratorAccess` anexado, ==a role não acessará S3 ou CloudTrail== fora do Boundary.
 
 - **Por que os distratores falham:**
 
@@ -155,7 +153,7 @@ Uma aplicação em execução em uma instância Amazon EC2 na Conta A (ID: 11112
 
 ### Gabarito Comentado: C
 
-- **Por que a alternativa C está correta:** No acesso entre contas (Cross-Account Access), exige-se ==autorização em ambas as pontas==: uma <mark style="background-color: #b7f7c4; color: #000000;">Identity Policy</mark> na conta de origem e uma <mark style="background-color: #b7f7c4; color: #000000;">Resource Policy / Bucket Policy</mark> (ou Trust Policy) na conta de destino autorizando a entidade externa. A falta da Bucket Policy na Conta B causa o bloqueio padrão por ==Implicit Deny==.
+- **Por que a alternativa C está correta:** No acesso entre contas (Cross-Account Access), exige-se ==autorização em ambas as pontas==: uma ==Identity Policy== na conta de origem e uma ==Resource Policy / Bucket Policy== (ou Trust Policy) na conta de destino autorizando a entidade externa. A falta da Bucket Policy na Conta B causa o bloqueio padrão por ==Implicit Deny==.
 
 - **Por que os distratores falham:**
 
